@@ -1,0 +1,9 @@
+{
+  "smoothing_kernel": 5,
+  "frequency_cutoff": 35,
+  "adaptive_block_size": 31,
+  "adaptive_C": 5,
+  "morph_size": 3,
+  "morph_shape": "ellipse",
+  "min_object_area": 8
+}
