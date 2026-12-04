@@ -1,5 +1,4 @@
-
-   import cv2
+import cv2
 import numpy as np
 from .enhancement import contrast_stretch, gaussian_filter, median_filter, histogram_equalization
 from .frequency import frequency_filter
