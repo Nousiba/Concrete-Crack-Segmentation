@@ -1,48 +1,23 @@
-import argparse
-import cv2
-from src.pipeline import run_pipeline
 
+    import argparse
+import json
+from pathlib import Path
+import cv2
+from .pipeline import run_pipeline
 
 def main():
     parser = argparse.ArgumentParser()
-
-    parser.add_argument(
-        "--image",
-        required=True,
-        help="Path to input image"
-    )
-
-    parser.add_argument(
-        "--pipeline",
-        choices=["A", "B", "C"],
-        default="A"
-    )
-
-    parser.add_argument(
-        "--output",
-        default="crack_mask.png"
-    )
-
+    parser.add_argument("image", help="Path to an RGB or grayscale image")
+    parser.add_argument("--pipeline", choices=["A", "B", "C"], default="C")
+    parser.add_argument("--config", default="configs/final_config.json")
+    parser.add_argument("--output", default="prediction.png")
     args = parser.parse_args()
-
-    image = cv2.imread(args.image)
-
+    cfg = json.loads(Path(args.config).read_text())
+    image = cv2.imread(args.image, cv2.IMREAD_GRAYSCALE)
     if image is None:
         raise FileNotFoundError(args.image)
-
-    image = cv2.cvtColor(
-        image, cv2.COLOR_BGR2RGB
-    )
-
-    mask = run_pipeline(
-        image, args.pipeline
-    )
-
-    cv2.imwrite(args.output, mask)
-
-    print("Pipeline:", args.pipeline)
-    print("Saved result:", args.output)
-
-
+    pred, stages, measurement = run_pipeline(image, args.pipeline, cfg)
+    cv2.imwrite(args.output, pred * 255)
+    print({"output": args.output, **measurement})
 if __name__ == "__main__":
     main()
