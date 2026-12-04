@@ -1,106 +1,42 @@
-import cv2
+
+
+   import cv2
 import numpy as np
 
+def otsu_mask(gray):
+    _, result = cv2.threshold(gray, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    return result.astype(np.uint8)
 
-def global_threshold(img, threshold=127):
-    _, result = cv2.threshold(
-        img, threshold, 255, cv2.THRESH_BINARY_INV
-    )
-    return result
+def global_mask(gray, threshold=127):
+    return (gray < threshold).astype(np.uint8)
 
+def adaptive_mask(gray, block_size=31, c=5):
+    block_size = max(3, int(block_size) | 1)
+    result = cv2.adaptiveThreshold(gray, 1, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                   cv2.THRESH_BINARY_INV, block_size, c)
+    return result.astype(np.uint8)
 
-def otsu_threshold(img):
-    _, result = cv2.threshold(
-        img, 0, 255,
-        cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU
-    )
-    return result
-
-
-def adaptive_threshold(img, block_size=11, c=2):
-    if block_size % 2 == 0 or block_size <= 1:
-        raise ValueError("block_size must be odd and greater than 1")
-
-    return cv2.adaptiveThreshold(
-        img,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY_INV,
-        block_size,
-        c
-    )
-
-
-def roberts_edges(img, threshold=30):
-    img = img.astype(np.float32)
-
-    kx = np.array([
-        [1, 0],
-        [0, -1]
-    ], dtype=np.float32)
-
-    ky = np.array([
-        [0, 1],
-        [-1, 0]
-    ], dtype=np.float32)
-
-    gx = cv2.filter2D(img, cv2.CV_32F, kx)
-    gy = cv2.filter2D(img, cv2.CV_32F, ky)
-
-    magnitude = np.sqrt(gx ** 2 + gy ** 2)
-
-    return (magnitude > threshold).astype(np.uint8) * 255
-
-
-def prewitt_edges(img, threshold=50):
-    img = img.astype(np.float32)
-
-    kx = np.array([
-        [-1, 0, 1],
-        [-1, 0, 1],
-        [-1, 0, 1]
-    ], dtype=np.float32)
-
-    ky = np.array([
-        [-1, -1, -1],
-        [0, 0, 0],
-        [1, 1, 1]
-    ], dtype=np.float32)
-
-    gx = cv2.filter2D(img, cv2.CV_32F, kx)
-    gy = cv2.filter2D(img, cv2.CV_32F, ky)
-
-    magnitude = np.sqrt(gx ** 2 + gy ** 2)
-
-    return (magnitude > threshold).astype(np.uint8) * 255
-
-
-def sobel_edges(img, threshold=50):
-    gx = cv2.Sobel(img, cv2.CV_32F, 1, 0, ksize=3)
-    gy = cv2.Sobel(img, cv2.CV_32F, 0, 1, ksize=3)
-
-    magnitude = cv2.magnitude(gx, gy)
-
-    return (magnitude > threshold).astype(np.uint8) * 255
-
-
-def laplacian_edges(img, threshold=30):
-    lap = cv2.Laplacian(img, cv2.CV_32F)
-
-    return (
-        np.abs(lap) > threshold
-    ).astype(np.uint8) * 255
-
-
-def log_edges(img, threshold=30, sigma=1.0):
-    blurred = cv2.GaussianBlur(
-        img, (5, 5), sigma
-    )
-
-    lap = cv2.Laplacian(
-        blurred, cv2.CV_32F
-    )
-
-    return (
-        np.abs(lap) > threshold
-    ).astype(np.uint8) * 255
+def gradient_masks(gray):
+    outputs = {}
+    for name, code in [("roberts", None), ("prewitt", None), ("sobel", None)]:
+        if name == "roberts":
+            kx = np.array([[1, 0], [0, -1]], np.float32)
+            ky = np.array([[0, 1], [-1, 0]], np.float32)
+            gx = cv2.filter2D(gray, cv2.CV_32F, kx)
+            gy = cv2.filter2D(gray, cv2.CV_32F, ky)
+        elif name == "prewitt":
+            gx = cv2.filter2D(gray, cv2.CV_32F, np.array([[-1,0,1],[-1,0,1],[-1,0,1]],np.float32))
+            gy = cv2.filter2D(gray, cv2.CV_32F, np.array([[-1,-1,-1],[0,0,0],[1,1,1]],np.float32))
+        else:
+            gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+            gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+        mag = cv2.magnitude(gx, gy)
+        scaled = cv2.normalize(mag, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+        _, edge = cv2.threshold(scaled, 0, 1, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        outputs[name] = edge.astype(np.uint8)
+    lap = cv2.Laplacian(gray, cv2.CV_32F)
+    log = cv2.GaussianBlur(gray, (5, 5), 1.0)
+    log = cv2.Laplacian(log, cv2.CV_32F)
+    outputs["laplacian"] = (np.abs(lap) > np.percentile(np.abs(lap), 85)).astype(np.uint8)
+    outputs["log"] = (np.abs(log) > np.percentile(np.abs(log), 85)).astype(np.uint8)
+    return outputs
