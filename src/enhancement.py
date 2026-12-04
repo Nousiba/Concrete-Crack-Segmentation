@@ -1,63 +1,47 @@
+mport cv2
 import numpy as np
-import cv2
 
+def negative(image):
+    return 255 - image
 
-def negative(img):
-    return 255 - img
+def log_transform(image):
+    x = image.astype(np.float32) / 255.0
+    return np.clip(255 * np.log1p(x * 9) / np.log(10), 0, 255).astype(np.uint8)
 
+def gamma_transform(image, gamma=0.8):
+    x = image.astype(np.float32) / 255.0
+    return np.clip(255 * np.power(x, gamma), 0, 255).astype(np.uint8)
 
-def log_transform(img):
-    img = img.astype(np.float32)
-    c = 255 / np.log1p(255)
-    result = c * np.log1p(img)
-    return np.clip(result, 0, 255).astype(np.uint8)
+def contrast_stretch(image, low=None, high=None):
+    low = float(image.min()) if low is None else low
+    high = float(image.max()) if high is None else high
+    if high <= low:
+        return image.copy()
+    return np.clip((image.astype(np.float32) - low) * 255.0 / (high - low),
+                   0, 255).astype(np.uint8)
 
+def histogram_equalization(image):
+    return cv2.equalizeHist(image)
 
-def gamma_correction(img, gamma=1.0):
-    img = img.astype(np.float32) / 255.0
-    result = 255 * np.power(img, gamma)
-    return np.clip(result, 0, 255).astype(np.uint8)
+def mean_filter(image, k=3):
+    return cv2.blur(image, (k, k), borderType=cv2.BORDER_REFLECT)
 
+def gaussian_filter(image, k=3, sigma=1.0):
+    return cv2.GaussianBlur(image, (k, k), sigmaX=sigma,
+                            borderType=cv2.BORDER_REFLECT)
 
-def contrast_stretch(img):
-    img = img.astype(np.float32)
-    minimum = img.min()
-    maximum = img.max()
+def median_filter(image, k=3):
+    return cv2.medianBlur(image, k)
 
-    if maximum == minimum:
-        return img.astype(np.uint8)
+def laplacian_sharpen(image):
+    lap = cv2.Laplacian(image, cv2.CV_32F, ksize=3,
+                        borderType=cv2.BORDER_REFLECT)
+    return np.clip(image.astype(np.float32) - lap, 0, 255).astype(np.uint8)
 
-    result = (img - minimum) * 255 / (maximum - minimum)
-    return np.clip(result, 0, 255).astype(np.uint8)
-
-
-def hist_equalize(img):
-    return cv2.equalizeHist(img)
-
-
-def mean_filter(img, k=3):
-    return cv2.blur(img, (k, k))
-
-
-def gaussian_filter(img, k=3, sigma=1.0):
-    return cv2.GaussianBlur(img, (k, k), sigma)
-
-
-def median_filter(img, k=3):
-    return cv2.medianBlur(img, k)
-
-
-def laplacian_sharpen(img):
-    lap = cv2.Laplacian(img, cv2.CV_64F)
-    result = img.astype(np.float64) - lap
-    return np.clip(result, 0, 255).astype(np.uint8)
-
-
-def sobel_sharpen(img, alpha=0.5):
-    gx = cv2.Sobel(img, cv2.CV_32F, 1, 0, ksize=3)
-    gy = cv2.Sobel(img, cv2.CV_32F, 0, 1, ksize=3)
-
-    magnitude = cv2.magnitude(gx, gy)
-
-    result = img.astype(np.float32) + alpha * magnitude
-    return np.clip(result, 0, 255).astype(np.uint8)
+def gradient_sharpen(image):
+    gx = cv2.Sobel(image, cv2.CV_32F, 1, 0, ksize=3,
+                   borderType=cv2.BORDER_REFLECT)
+    gy = cv2.Sobel(image, cv2.CV_32F, 0, 1, ksize=3,
+                   borderType=cv2.BORDER_REFLECT)
+    mag = cv2.magnitude(gx, gy)
+    return np.clip(image.astype(np.float32) + 0.25 * mag, 0, 255).astype(np.uint8)
