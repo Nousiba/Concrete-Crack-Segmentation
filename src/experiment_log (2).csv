@@ -1,0 +1,3 @@
+run_id,date,author,pipeline,stage,method,parameters,random_seed,processing_time_seconds,metric_name,metric_value
+verification_1,2026-12-04,team,checkpoint_3,NumPy-library verification,3x3 mean filter,patch=3x3; exact comparison,,0.00026141600000073595,max_absolute_difference,0
+verification_2,2026-12-04,team,checkpoint_3,NumPy-library verification,global threshold,patch=3x3; exact comparison,,1.3720999959332403e-05,max_absolute_difference,0
