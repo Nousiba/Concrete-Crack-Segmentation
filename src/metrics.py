@@ -1,35 +1,33 @@
+
 import numpy as np
 
+def iou_score(true_mask, pred_mask):
+    a = np.asarray(true_mask).astype(bool)
+    b = np.asarray(pred_mask).astype(bool)
+    union = np.logical_or(a, b).sum()
+    return 1.0 if union == 0 else float(np.logical_and(a, b).sum() / union)
 
-def calculate_iou(predicted_mask, ground_truth):
-    predicted_mask = np.asarray(predicted_mask) > 0
-    ground_truth = np.asarray(ground_truth) > 0
+def mse(reference, estimate):
+    a = np.asarray(reference, dtype=np.float64)
+    b = np.asarray(estimate, dtype=np.float64)
+    return float(np.mean((a - b) ** 2))
 
-    intersection = np.logical_and(
-        predicted_mask, ground_truth
-    ).sum()
+def psnr(reference, estimate, data_range=255.0):
+    err = mse(reference, estimate)
+    return float("inf") if err == 0 else float(10 * np.log10((data_range ** 2) / err))
 
-    union = np.logical_or(
-        predicted_mask, ground_truth
-    ).sum()
+def precision_recall(true_mask, pred_mask):
+    a, b = np.asarray(true_mask).astype(bool), np.asarray(pred_mask).astype(bool)
+    tp = np.logical_and(a, b).sum()
+    fp = np.logical_and(~a, b).sum()
+    fn = np.logical_and(a, ~b).sum()
+    precision = float(tp / (tp + fp)) if tp + fp else 0.0
+    recall = float(tp / (tp + fn)) if tp + fn else 0.0
+    return precision, recall
 
-    if union == 0:
-        return 1.0
-
-    return intersection / union
-
-
-def calculate_mse(original, processed):
-    original = np.asarray(original, dtype=np.float64)
-    processed = np.asarray(processed, dtype=np.float64)
-
-    return np.mean((original - processed) ** 2)
-
-
-def calculate_psnr(original, processed, max_value=255):
-    mse = calculate_mse(original, processed)
-
-    if mse == 0:
-        return float("inf")
-
-    return 10 * np.log10((max_value ** 2) / mse)
+def crack_measurement(binary_mask):
+    mask = np.asarray(binary_mask).astype(bool)
+    total = mask.size
+    crack_pixels = int(mask.sum())
+    return {"crack_pixels": crack_pixels,
+            "crack_area_percent": 100.0 * crack_pixels / total if total else 0.0}
