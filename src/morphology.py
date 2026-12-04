@@ -1,109 +1,40 @@
+
+    
+
+
 import cv2
 import numpy as np
+from scipy import ndimage as ndi
 
+def structuring_element(size=3, shape="ellipse"):
+    shape_map = {"rect": cv2.MORPH_RECT, "cross": cv2.MORPH_CROSS,
+                 "ellipse": cv2.MORPH_ELLIPSE}
+    return cv2.getStructuringElement(shape_map[shape], (size, size))
 
-def create_kernel(size=3, shape="rect"):
-    if size <= 0:
-        raise ValueError("Size must be positive")
-
-    shapes = {
-        "rect": cv2.MORPH_RECT,
-        "ellipse": cv2.MORPH_ELLIPSE,
-        "cross": cv2.MORPH_CROSS
-    }
-
-    if shape not in shapes:
-        raise ValueError("Unknown kernel shape")
-
-    return cv2.getStructuringElement(
-        shapes[shape], (size, size)
-    )
-
-
-def erosion(mask, size=3, shape="rect"):
-    kernel = create_kernel(size, shape)
-    return cv2.erode(mask, kernel)
-
-
-def dilation(mask, size=3, shape="rect"):
-    kernel = create_kernel(size, shape)
-    return cv2.dilate(mask, kernel)
-
-
-def opening(mask, size=3, shape="rect"):
-    kernel = create_kernel(size, shape)
-    return cv2.morphologyEx(
-        mask, cv2.MORPH_OPEN, kernel
-    )
-
-
-def closing(mask, size=3, shape="rect"):
-    kernel = create_kernel(size, shape)
-    return cv2.morphologyEx(
-        mask, cv2.MORPH_CLOSE, kernel
-    )
-
-
-def fill_holes(mask):
-    binary = (mask > 0).astype(np.uint8) * 255
-
-    flood_filled = binary.copy()
-    h, w = binary.shape
-
-    flood_mask = np.zeros((h + 2, w + 2), np.uint8)
-
-    cv2.floodFill(
-        flood_filled,
-        flood_mask,
-        (0, 0),
-        255
-    )
-
-    holes = cv2.bitwise_not(flood_filled)
-
-    return cv2.bitwise_or(binary, holes)
-
-
-def remove_small_objects(mask, min_size=20):
+def refine(mask, size=3, shape="ellipse", min_area=8):
     binary = (mask > 0).astype(np.uint8)
+    kernel = structuring_element(size, shape)
+    opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
+    closed = cv2.morphologyEx(opened, cv2.MORPH_CLOSE, kernel)
+    filled = ndi.binary_fill_holes(closed > 0)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(
+        filled.astype(np.uint8), connectivity=8)
+    cleaned = np.zeros_like(binary)
+    for idx in range(1, count):
+        if stats[idx, cv2.CC_STAT_AREA] >= min_area:
+            cleaned[labels == idx] = 1
+    return cleaned
 
-    count, labels, stats, centroids = (
-        cv2.connectedComponentsWithStats(
-            binary, connectivity=8
-        )
-    )
+def component_table(mask):
+    count, labels, stats, centroids = cv2.connectedComponentsWithStats(
+        (mask > 0).astype(np.uint8), connectivity=8)
+    rows = []
+    for idx in range(1, count):
+        x, y, w, h, area = stats[idx]
+        rows.append({"component": idx, "area_pixels": int(area),
+                     "x": int(x), "y": int(y), "width": int(w),
+                     "height": int(h),
+                     "centroid_x": float(centroids[idx, 0]),
+                     "centroid_y": float(centroids[idx, 1])})
+    return rows
 
-    result = np.zeros_like(binary)
-
-    for i in range(1, count):
-        area = stats[i, cv2.CC_STAT_AREA]
-
-        if area >= min_size:
-            result[labels == i] = 255
-
-    return result
-
-
-def measure_components(mask):
-    binary = (mask > 0).astype(np.uint8)
-
-    count, labels, stats, centroids = (
-        cv2.connectedComponentsWithStats(
-            binary, connectivity=8
-        )
-    )
-
-    components = []
-
-    for i in range(1, count):
-        components.append({
-            "area": int(stats[i, cv2.CC_STAT_AREA]),
-            "bbox": [
-                int(stats[i, cv2.CC_STAT_LEFT]),
-                int(stats[i, cv2.CC_STAT_TOP]),
-                int(stats[i, cv2.CC_STAT_WIDTH]),
-                int(stats[i, cv2.CC_STAT_HEIGHT])
-            ]
-        })
-
-    return components
