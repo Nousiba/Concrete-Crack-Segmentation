@@ -1,8 +1,5 @@
-
-
-   import cv2
+import cv2
 import numpy as np
-
 def otsu_mask(gray):
     _, result = cv2.threshold(gray, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     return result.astype(np.uint8)
