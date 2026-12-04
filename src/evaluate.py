@@ -1,37 +1,66 @@
+from pathlib import Path
+import time
 import numpy as np
+import pandas as pd
+import cv2
+from .data import load_pair, add_gaussian_noise, add_salt_pepper_noise
+from .metrics import iou_score, precision_recall, mse, psnr
 from .pipeline import run_pipeline
-from .metrics import calculate_iou
+from .segmentation import global_mask, otsu_mask
+from .morphology import refine
+from .restoration import restore
+from .frequency import frequency_filter
 
+def evaluate_pipeline(dataset_root, split_df, pipeline_name, config=None,
+                      max_side=1024, author="team", split_name="development"):
+    records = []
+    for _, row in split_df.iterrows():
+        _, gray, truth = load_pair(dataset_root, row.image, row.mask, max_side)
+        start = time.perf_counter()
+        pred, _, measurement = run_pipeline(gray, pipeline_name, config)
+        elapsed = time.perf_counter() - start
+        precision, recall = precision_recall(truth, pred)
+        records.append({"image": row.image, "pipeline": pipeline_name,
+                        "IoU": iou_score(truth, pred), "precision": precision,
+                        "recall": recall, "time_s": elapsed,
+                        **measurement})
+    df = pd.DataFrame(records)
+    df.to_csv(f"{split_name}_pipeline_{pipeline_name}_per_image.csv", index=False)
+    return df
 
-def evaluate_image(image, ground_truth, pipeline_name):
-    predicted_mask = run_pipeline(image, pipeline_name)
+def summary_table(results):
+    rows = []
+    for name, df in results.items():
+        ious = df["IoU"]
+        best_idx, worst_idx = ious.idxmax(), ious.idxmin()
+        rows.append({"method": name, "mean_IoU": ious.mean(),
+                     "std_IoU": ious.std(ddof=1),
+                     "best_IoU": ious.loc[best_idx],
+                     "best_image": df.loc[best_idx, "image"],
+                     "worst_IoU": ious.loc[worst_idx],
+                     "worst_image": df.loc[worst_idx, "image"],
+                     "mean_precision": df["precision"].mean(),
+                     "mean_recall": df["recall"].mean(),
+                     "mean_time_s": df["time_s"].mean()})
+    return pd.DataFrame(rows)
 
-    iou = calculate_iou(
-        predicted_mask,
-        ground_truth
-    )
-
-    return {
-        "pipeline": pipeline_name,
-        "iou": float(iou)
-    }
-
-
-def evaluate_all(image_mask_pairs, pipeline_name):
-    results = []
-
-    for image, ground_truth in image_mask_pairs:
-        result = evaluate_image(
-            image,
-            ground_truth,
-            pipeline_name
-        )
-        results.append(result["iou"])
-
-    return {
-        "pipeline": pipeline_name,
-        "mean_iou": float(np.mean(results)),
-        "std_iou": float(np.std(results)),
-        "best_iou": float(np.max(results)),
-        "worst_iou": float(np.min(results))
-    }
+def restoration_experiment(dataset_root, split_df, max_side=1024):
+    rows = []
+    for _, row in split_df.iterrows():
+        _, gray, _ = load_pair(dataset_root, row.image, row.mask, max_side)
+        for noise_name in ["gaussian", "salt_pepper"]:
+            for level in [10, 20, 30]:
+                for seed in [11, 22, 33]:
+                    if noise_name == "gaussian":
+                        noisy = add_gaussian_noise(gray, level, seed)
+                    else:
+                        noisy = add_salt_pepper_noise(gray, level / 100.0, seed)
+                    for method in ["mean", "gaussian", "median"]:
+                        start = time.perf_counter()
+                        restored = restore(noisy, method, 3)
+                        elapsed = time.perf_counter() - start
+                        rows.append({"image": row.image, "noise": noise_name,
+                                     "level": level, "seed": seed, "filter": method,
+                                     "MSE": mse(gray, restored), "PSNR": psnr(gray, restored),
+                                     "time_s": elapsed})
+    return pd.DataFrame(rows)
