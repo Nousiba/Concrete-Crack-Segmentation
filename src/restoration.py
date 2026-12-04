@@ -1,5 +1,4 @@
-
-        import cv2
+import cv2
 import numpy as np
 from scipy.ndimage import median_filter as scipy_median
 
