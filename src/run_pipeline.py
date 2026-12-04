@@ -1,6 +1,6 @@
 import argparse
 import cv2
-from pipeline import run_pipeline
+from src.pipeline import run_pipeline
 
 
 def main():
