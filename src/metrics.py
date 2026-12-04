@@ -1,6 +1,4 @@
-
 import numpy as np
-
 def iou_score(true_mask, pred_mask):
     a = np.asarray(true_mask).astype(bool)
     b = np.asarray(pred_mask).astype(bool)
