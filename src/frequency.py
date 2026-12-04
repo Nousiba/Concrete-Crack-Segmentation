@@ -1,4 +1,4 @@
- import cv2
+import cv2
 import numpy as np
 def centered_spectrum(image):
     f = np.fft.fftshift(np.fft.fft2(image.astype(np.float32)))
