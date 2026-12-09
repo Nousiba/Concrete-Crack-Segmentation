@@ -191,3 +191,18 @@ The dataset root must contain `rgb/` and `BW/`. The evaluation command writes pe
 The repository contains editable report and slide-source Markdown, but the required report PDF and final slide deck are not yet present in `report/`. The current checked-in experiment evidence also does not include the complete parameter-sweep/ablation exports, final test per-image CSV, failure-case images, or completed final-pipeline noise-robustness CSVs. These must be generated from the notebook with the dataset available and added before tagging the submission.
 
 The final course submission requires the repository, an 8–10 page technical report PDF, final presentation slides and a live demo. Tag the final reviewed commit as `v1.0` only after all deliverables are present and checked.
+
+
+## Controlled-noise and restoration experiments
+
+Run the reproducible development-only experiments after downloading the dataset:
+
+```bash
+python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset
+```
+
+This produces per-run and summary CSV files for the frozen final pipeline under
+Gaussian and salt-and-pepper noise at three levels and three fixed seeds. It also
+compares mean, Gaussian and median restoration filters using MSE and PSNR.
+See [experiments/README.md](experiments/README.md) for details. The runner rejects
+the held-out test manifest; do not use test data for tuning.
