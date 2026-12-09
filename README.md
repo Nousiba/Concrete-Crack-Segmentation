@@ -1,155 +1,176 @@
 # Concrete Crack Segmentation Using Classical Digital Image Processing
 
-## Course Information
+**Course:** CSE281 — Digital Image Processing  
+**Institution:** Alamein International University, Faculty of Computer Science & Engineering  
+**Dataset:** Concrete Crack Segmentation (Çağlar Fırat Özgenel, Mendeley Data)  
+**Dataset DOI:** [10.17632/jwsn7tfbrp.1](https://doi.org/10.17632/jwsn7tfbrp.1)
 
-University: Alamein International University
+## Project overview
 
-Faculty: Computer Science and Engineering
+This project detects and segments crack pixels in real concrete-surface photographs using **classical image processing only**. It produces a binary crack mask and estimates crack area in pixels and as a percentage of the image. No neural network or learned model is used.
 
-Course: Digital Image Processing
+The task is challenging because concrete texture, illumination changes, low contrast, noise, thin cracks and discontinuous crack structures can cause false detections or missed pixels. A single threshold is therefore treated as a baseline, not as a complete solution.
 
-Course Code: CSE281
+## Team and work packages
 
-## Team Members and Roles
+| Member | Work package |
+|---|---|
+| Nousiba Adel | Tech lead, repository integration, data and baseline work |
+| Nada Elshahat | Image enhancement |
+| Maryam Yasser | Restoration and frequency-domain processing |
+| Mariam Emad | Segmentation and thresholding |
+| Yasmin Salah | Morphological refinement and evaluation |
 
-**Nousiba Adel**  
-Tech Lead & Data and Baseline Engineer
+Each member should be able to explain the complete pipeline and their own implementation/experiments during the individual defense. The contribution table in the final report should be updated with the exact files and experiments committed by each member.
 
-**Nada Elshahat**  
-Enhancement Engineer
+## Dataset and split
 
-**Maryam Yasser**  
-Restoration & Frequency Engineer
+The project uses the public Concrete Crack Segmentation dataset by Çağlar Fırat Özgenel, containing concrete images with corresponding binary ground-truth masks.
 
-**Mariam Emad**  
-Segmentation Engineer
+- Matched image/mask pairs used: **445**
+- Development split: **311 images**
+- Held-out test split: **134 images**
+- Split manifests: `development_set.csv` and `test_set.csv`
+- Images and masks are resized consistently when the longest side exceeds 1024 pixels; masks use nearest-neighbour interpolation.
+- The test set is reserved for final evaluation and must not be used to select parameters.
 
-**Yasmin Salah**  
-Morphology & Evaluation Engineer
+The dataset itself is not duplicated in this repository. See [data/README.md](data/README.md) for the expected local folder layout and source.
 
-## Project Overview
+## Evaluation
 
-This project aims to develop a classical digital image processing pipeline for detecting and segmenting cracks in concrete surfaces and estimating the percentage of cracked surface area.
+**Primary metric — Intersection over Union (IoU):**
 
-## Problem Statement
+`IoU = TP / (TP + FP + FN)`
 
-Manual inspection of concrete cracks can be time-consuming and susceptible to human error. Automatic crack detection is challenging due to low contrast, uneven illumination, noise, irregular crack shapes, and complex surface textures.
+IoU directly measures overlap between the predicted crack pixels and the ground-truth crack pixels. Precision and recall are reported as supporting metrics. MSE and PSNR are used for restoration/noise experiments, not as substitutes for segmentation IoU.
 
-The proposed system applies classical digital image processing techniques to identify cracks, generate binary segmentation masks, and measure the affected surface area.
+## Project phases
 
-## Target Users
+### Phase 1 — Problem, data and image analysis
 
-- Civil engineers.
-- Structural inspectors.
-- Infrastructure maintenance teams.
+- Define crack-pixel segmentation and crack-area measurement.
+- Verify image/mask pairs and create fixed development/test manifests.
+- Analyse the real dataset and motivate the processing stages from its visual difficulties.
+- Define IoU as the primary segmentation metric and implement supporting metrics.
 
-## Cost of Errors
+### Phase 2 — Baselines and processing foundations
 
-Missing cracks may result in overlooking potential structural damage, while false detections may lead to unnecessary inspections and maintenance costs.
+Two development baselines are recorded in `baseline_results_dev.csv`:
 
-## Project Objectives
+| Baseline | Mean IoU | Std. IoU | Mean precision | Mean recall |
+|---|---:|---:|---:|---:|
+| Fixed global threshold (T=127) | 0.4472 | 0.1820 | 0.7271 | 0.6021 |
+| Otsu + 3×3 opening | 0.0628 | 0.1350 | 0.0825 | 0.8728 |
 
-- Detect cracks in concrete surface images.
-- Improve image contrast and visibility.
-- Reduce image noise.
-- Separate cracks from the background.
-- Generate binary crack masks.
-- Refine segmentation using morphological operations.
-- Calculate the percentage of cracked surface area.
-- Compare different image processing techniques.
-- Evaluate performance against ground truth masks.
+The fixed threshold is a surprisingly strong baseline on this split. Otsu + opening has high recall but very low precision, indicating substantial over-segmentation. These results are retained as measured; they are not presented as evidence that the final system is already accurate.
 
-## Dataset Information
+### Phase 3 — Pipelines, experiments and final evaluation
 
-Dataset Name: Concrete Crack Segmentation Dataset
+Three end-to-end classical pipelines are implemented in `src/pipeline.py`:
 
-Author: Çağlar Fırat Özgenel
+- **Pipeline A:** contrast stretching + Otsu threshold.
+- **Pipeline B:** contrast stretching + median filtering + adaptive threshold + Sobel edge union.
+- **Pipeline C:** contrast stretching, optional histogram equalization, Gaussian smoothing, optional frequency filtering, adaptive threshold and optional morphology.
 
-Source: Mendeley Data
+Development comparison (311 images):
 
-Dataset URL: https://data.mendeley.com/datasets/jwsn7tfbrp/1
+| Pipeline | Mean IoU | Std. IoU | Mean precision | Mean recall | Mean time/image (s) |
+|---|---:|---:|---:|---:|---:|
+| A | 0.0691 | 0.1385 | 0.0935 | 0.8475 | 0.0024 |
+| B (kernel 5) | 0.1431 | 0.0699 | 0.1542 | 0.7413 | 0.0403 |
+| C (cutoff 35) | 0.0842 | 0.0483 | 0.0894 | 0.6426 | 0.2951 |
 
-DOI: 10.17632/jwsn7tfbrp.1
+One-factor-at-a-time sweeps and four Pipeline C ablations are recorded in `experiments/experiment_log.csv`. The highest measured development IoU among the recorded candidates is **Pipeline B with median kernel 7**, mean IoU **0.212346** on 311 development images. This is the frozen development selection; the separate experimental Pipeline C ablation score is not substituted for the selected configuration.
 
-The dataset contains real-world concrete surface images and corresponding pixel-level ground truth masks.
+Held-out test result for the selected Pipeline B (134 images):
 
-## Input
+| Metric | Result |
+|---|---:|
+| Mean IoU | 0.194552 |
+| Std. IoU (sample) | 0.097079 |
+| Best IoU | 0.505781 (295.jpg) |
+| Worst IoU | 0.020183 (032.jpg) |
+| Mean precision | 0.218888 |
+| Mean recall | 0.707136 |
+| Mean processing time/image | 0.065874 s |
 
-RGB concrete surface images.
+The result shows a recall-heavy model with many false-positive crack pixels. This limitation is reported honestly rather than hidden.
 
-Image dimensions, bit depth, data type, and intensity range will be verified during dataset analysis.
+## Repository structure
 
-## Output
+```text
+.
+├── README.md
+├── Concrete_Crack_Phase1_2_v5_Copy.ipynb
+├── CSE281_Phase3_Concrete_Crack_FIXED.ipynb
+├── development_set.csv
+├── test_set.csv
+├── baseline_results_dev.csv
+├── dev_per_image_trivial.csv
+├── configs/
+│   └── final_config.json
+├── data/
+│   └── README.md
+├── experiments/
+│   ├── experiment_log.csv
+│   ├── pipeline_comparison_development.csv
+│   ├── numpy_verification_phase3.csv
+│   └── hand_worked_examples_phase3.md
+├── src/
+│   ├── data.py
+│   ├── enhancement.py
+│   ├── evaluate.py
+│   ├── frequency.py
+│   ├── metrics.py
+│   ├── morphology.py
+│   ├── pipeline.py
+│   ├── restoration.py
+│   ├── run_pipeline.py
+│   └── segmentation.py
+└── report/
+    ├── technical_report.md
+    └── slides_outline.md
+```
 
-- Binary crack segmentation masks.
-- Crack area in pixels.
-- Crack area percentage.
+## Setup and run
 
-## Primary Evaluation Metric
+Python 3.10+ is recommended.
 
-Intersection over Union (IoU).
+```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-IoU measures the overlap between the predicted crack mask and the ground truth mask relative to their combined area.
+Run the selected configuration on a local grayscale or RGB image:
 
-IoU = Intersection Area / Union Area
+```bash
+python -m src.run_pipeline path/to/concrete_image.jpg --output prediction.png
+```
 
-IoU is selected because it accounts for both missed cracks and incorrectly detected regions.
+Choose a different pipeline explicitly when needed:
 
-## Secondary Evaluation Metrics
+```bash
+python -m src.run_pipeline path/to/concrete_image.jpg --pipeline A --output prediction_A.png
+python -m src.run_pipeline path/to/concrete_image.jpg --pipeline C --output prediction_C.png
+```
 
-- Mean Squared Error (MSE).
-- Peak Signal-to-Noise Ratio (PSNR).
-- Processing time.
+The command writes a binary mask (white crack pixels on black background) and prints the crack-pixel count and crack-area percentage.
 
-MSE and PSNR will be used for image restoration experiments.
+## Reproducibility and evidence
 
-## Proposed Methodology
+- Install dependencies from `requirements.txt`.
+- Keep the split CSV files unchanged when reproducing the reported experiments.
+- Run the Phase 3 notebook from top to bottom in Google Colab after setting the dataset folder as described in `data/README.md`.
+- The notebook selects parameters using development data before evaluating the held-out test set.
+- The hand-worked examples and NumPy/OpenCV checks are in `experiments/`.
+- Do not compare results from different image resizing, split, or mask conventions as if they were the same experiment.
 
-1. Dataset preparation.
-2. Image analysis.
-3. Baseline implementation.
-4. Image enhancement.
-5. Image restoration.
-6. Frequency-domain processing.
-7. Image segmentation.
-8. Morphological refinement.
-9. Crack area measurement.
-10. Performance evaluation.
+## Known limitations and final-submission checklist
 
-## Baseline Methods
+The current measured test result has low precision and a substantial gap between development and test performance. The report must discuss this limitation and the failure cases, not claim production-level crack detection.
 
-**Baseline 1:** Fixed global thresholding with a threshold value of 127.
-
-**Baseline 2:** Otsu thresholding followed by morphological opening using a 3 × 3 structuring element.
-
-## Data Splitting
-
-- Development Set: 70%.
-- Test Set: 30%.
-
-The development set will be used for experimentation and parameter tuning. The test set will be reserved exclusively for final evaluation.
-
-## Project Scope
-
-The project relies exclusively on classical digital image processing techniques without training machine learning or deep learning models.
-
-## Tools and Technologies
-
-- Python
-- NumPy
-- OpenCV
-- SciPy
-- scikit-image
-- Matplotlib
-- Pandas
-- Google Colab
-- GitHub
-
-## Milestone 1: Project Preparation
-
-- Problem selection.
-- Dataset selection and verification.
-- Problem formulation.
-- Primary metric selection.
-- Team role assignment.
-- GitHub repository preparation
+Before the final course submission, verify that the final report PDF and presentation slides are exported into `report/`, that the held-out per-image test CSV and visual failure examples are included, that all stage timing and noise-level/seed results are exported from the notebook, and that the final Git commit is tagged `v1.0`. The repository currently contains editable report and slide-source documents; these are not substitutes for the required PDF and presentation exports.
