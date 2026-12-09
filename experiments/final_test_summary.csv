@@ -1,0 +1,2 @@
+pipeline,test_images,mean_IoU,std_IoU,best_IoU,best_image,worst_IoU,worst_image,mean_precision,mean_recall,mean_time_s
+B,134,0.19455196828283747,0.09707942553604174,0.505781,295.jpg,0.020183,032.jpg,0.21888773508920487,0.7071359320591746,0.06587422212687806
