@@ -1,13 +1,16 @@
+"""Morphological refinement, hole filling and connected-component measurement."""
 import cv2
 import numpy as np
 from scipy import ndimage as ndi
 
 def structuring_element(size=3, shape="ellipse"):
+    """Build a structuring element of the given size and shape."""
     shape_map = {"rect": cv2.MORPH_RECT, "cross": cv2.MORPH_CROSS,
                  "ellipse": cv2.MORPH_ELLIPSE}
     return cv2.getStructuringElement(shape_map[shape], (size, size))
 
 def refine(mask, size=3, shape="ellipse", min_area=8):
+    """Open, close, fill holes and drop small components from a mask."""
     binary = (mask > 0).astype(np.uint8)
     kernel = structuring_element(size, shape)
     opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
@@ -22,6 +25,7 @@ def refine(mask, size=3, shape="ellipse", min_area=8):
     return cleaned
 
 def component_table(mask):
+    """Return one row per connected component with area and bounding box."""
     count, labels, stats, centroids = cv2.connectedComponentsWithStats(
         (mask > 0).astype(np.uint8), connectivity=8)
     rows = []
@@ -33,4 +37,3 @@ def component_table(mask):
                      "centroid_x": float(centroids[idx, 0]),
                      "centroid_y": float(centroids[idx, 1])})
     return rows
-
