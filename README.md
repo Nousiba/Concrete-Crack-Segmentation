@@ -7,13 +7,13 @@
 
 ## Project overview
 
-This project detects and segments crack pixels in real concrete-surface photographs using **classical image processing only**. It produces a binary crack mask and estimates crack area in pixels and as a percentage of the image. No neural network or learned model is used.
+This project segments crack pixels in real concrete-surface photographs using classical image processing only. It produces a binary crack mask and estimates crack area in pixels and as a percentage of the image. No neural network or learned model is used.
 
-The task is challenging because concrete texture, illumination changes, low contrast, noise, thin cracks and discontinuous crack structures can cause false detections or missed pixels. A single threshold is therefore treated as a baseline, not as a complete solution.
+The task is challenging because concrete texture, illumination changes, low contrast, noise, thin cracks and discontinuous crack structures can cause false detections or missed pixels.
 
-## Team and work packages
+## Team and assigned work packages
 
-| Member | Work package |
+| Member | Assigned work package |
 |---|---|
 | Nousiba Adel | Tech lead, repository integration, data and baseline work |
 | Nada Elshahat | Image enhancement |
@@ -21,96 +21,82 @@ The task is challenging because concrete texture, illumination changes, low cont
 | Mariam Emad | Segmentation and thresholding |
 | Yasmin Salah | Morphological refinement and evaluation |
 
-Each member should be able to explain the complete pipeline and their own implementation/experiments during the individual defense. The contribution table in the final report should be updated with the exact files and experiments committed by each member.
+The report contribution table records the assigned packages and expected evidence paths. The team must confirm exact authorship against the Git commit history before final submission.
 
 ## Dataset and split
 
-The project uses the public Concrete Crack Segmentation dataset by Çağlar Fırat Özgenel, containing concrete images with corresponding binary ground-truth masks.
-
-- Matched image/mask pairs used: **445**
+- Matched image/mask pairs: **445**
 - Development split: **311 images**
 - Held-out test split: **134 images**
 - Split manifests: `development_set.csv` and `test_set.csv`
-- Images and masks are resized consistently when the longest side exceeds 1024 pixels; masks use nearest-neighbour interpolation.
+- Dataset folders: `rgb/` and `BW/`
+- Images are resized consistently when the longest side exceeds 1024 pixels; masks use nearest-neighbour interpolation.
 - The test set is reserved for final evaluation and must not be used to select parameters.
 
-The dataset itself is not duplicated in this repository. See [data/README.md](data/README.md) for the expected local folder layout and source.
+The raw dataset is not duplicated in this repository. See [data/README.md](data/README.md) for the source and expected folder layout.
 
-## Evaluation
+## Metrics
 
-**Primary metric — Intersection over Union (IoU):**
+**Primary segmentation metric — Intersection over Union (IoU):**
 
 `IoU = TP / (TP + FP + FN)`
 
-IoU directly measures overlap between the predicted crack pixels and the ground-truth crack pixels. Precision and recall are reported as supporting metrics. MSE and PSNR are used for restoration/noise experiments, not as substitutes for segmentation IoU.
+Precision and recall are reported as supporting metrics. MSE and PSNR are used for restoration/noise experiments, not as substitutes for segmentation IoU.
 
-## Project phases
+## Baselines and pipeline results
 
-### Phase 1 — Problem, data and image analysis
-
-- Define crack-pixel segmentation and crack-area measurement.
-- Verify image/mask pairs and create fixed development/test manifests.
-- Analyse the real dataset and motivate the processing stages from its visual difficulties.
-- Define IoU as the primary segmentation metric and implement supporting metrics.
-
-### Phase 2 — Baselines and processing foundations
-
-Two development baselines are recorded in `baseline_results_dev.csv`:
+### Development baselines (311 images)
 
 | Baseline | Mean IoU | Std. IoU | Mean precision | Mean recall |
 |---|---:|---:|---:|---:|
-| Fixed global threshold (T=127) | 0.4472 | 0.1820 | 0.7271 | 0.6021 |
-| Otsu + 3×3 opening | 0.0628 | 0.1350 | 0.0825 | 0.8728 |
+| Fixed global threshold (T=127) | **0.447207** | 0.181969 | 0.727091 | 0.602065 |
+| Otsu + 3×3 opening | 0.062788 | 0.135047 | 0.082468 | 0.872768 |
 
-The fixed threshold is a surprisingly strong baseline on this split. Otsu + opening has high recall but very low precision, indicating substantial over-segmentation. These results are retained as measured; they are not presented as evidence that the final system is already accurate.
+The fixed global-threshold baseline is substantially stronger than the other baseline and all three initial pipelines on this development split.
 
-### Phase 3 — Pipelines, experiments and final evaluation
-
-Three end-to-end classical pipelines are implemented in `src/pipeline.py`:
-
-- **Pipeline A:** contrast stretching + Otsu threshold.
-- **Pipeline B:** contrast stretching + median filtering + adaptive threshold + Sobel edge union.
-- **Pipeline C:** contrast stretching, optional histogram equalization, Gaussian smoothing, optional frequency filtering, adaptive threshold and optional morphology.
-
-Development comparison (311 images):
+### Initial end-to-end pipeline comparison (311 images)
 
 | Pipeline | Mean IoU | Std. IoU | Mean precision | Mean recall | Mean time/image (s) |
 |---|---:|---:|---:|---:|---:|
-| A | 0.0691 | 0.1385 | 0.0935 | 0.8475 | 0.0024 |
-| B (kernel 5) | 0.1431 | 0.0699 | 0.1542 | 0.7413 | 0.0403 |
-| C (cutoff 35) | 0.0842 | 0.0483 | 0.0894 | 0.6426 | 0.2951 |
+| A: contrast stretch + Otsu | 0.069071 | 0.138494 | 0.093543 | 0.847516 | 0.002423 |
+| B: contrast stretch + median(5) + adaptive threshold + Sobel union | 0.143058 | 0.069878 | 0.154210 | 0.741270 | 0.040346 |
+| C: contrast stretch + Gaussian smoothing + frequency filtering + adaptive threshold + morphology | 0.084172 | 0.048272 | 0.089434 | 0.642584 | 0.295121 |
 
-One-factor-at-a-time sweeps and four Pipeline C ablations are recorded in `experiments/experiment_log.csv`. The highest measured development IoU among the recorded candidates is **Pipeline B with median kernel 7**, mean IoU **0.212346** on 311 development images. This is the frozen development selection; the separate experimental Pipeline C ablation score is not substituted for the selected configuration.
+A development median-kernel sweep selected Pipeline B with kernel size 7, with mean IoU **0.212346**. This is the best recorded candidate among Pipelines A, B and C, but it is **not** the best overall development method: the fixed-threshold baseline scored 0.447207. Pipeline B is about 52.5% lower in mean IoU than that baseline. This comparison must remain explicit in the report and presentation.
 
-Held-out test result for the selected Pipeline B (134 images):
+### Recorded held-out test result for Pipeline B, kernel 7 (134 images)
 
 | Metric | Result |
 |---|---:|
 | Mean IoU | 0.194552 |
-| Std. IoU (sample) | 0.097079 |
+| Sample standard deviation of IoU | 0.097079 |
 | Best IoU | 0.505781 (295.jpg) |
 | Worst IoU | 0.020183 (032.jpg) |
 | Mean precision | 0.218888 |
 | Mean recall | 0.707136 |
 | Mean processing time/image | 0.065874 s |
 
-The result shows a recall-heavy model with many false-positive crack pixels. This limitation is reported honestly rather than hidden.
+This test result belongs to Pipeline B with median kernel 7. No held-out test result for the fixed-threshold baseline is claimed in this repository. The low precision indicates many false-positive crack pixels; the result must not be described as production-ready crack detection.
+
+## Pipeline definitions
+
+- **Pipeline A:** contrast stretching followed by Otsu thresholding.
+- **Pipeline B:** contrast stretching, median filtering, adaptive thresholding and union with a Sobel-derived edge mask.
+- **Pipeline C:** contrast stretching, optional histogram equalization, Gaussian smoothing, optional frequency-domain filtering, adaptive thresholding and optional morphological refinement.
+
+All three pipelines are implemented in `src/pipeline.py`. The selected configuration is stored in `configs/final_config.json`.
 
 ## Repository structure
 
 ```text
 .
 ├── README.md
-├── Concrete_Crack_Phase1_2_v5_Copy.ipynb
-├── CSE281_Phase3_Concrete_Crack_FIXED.ipynb
 ├── development_set.csv
 ├── test_set.csv
 ├── baseline_results_dev.csv
 ├── dev_per_image_trivial.csv
-├── configs/
-│   └── final_config.json
-├── data/
-│   └── README.md
+├── configs/final_config.json
+├── data/README.md
 ├── experiments/
 │   ├── experiment_log.csv
 │   ├── pipeline_comparison_development.csv
@@ -120,57 +106,88 @@ The result shows a recall-heavy model with many false-positive crack pixels. Thi
 │   ├── data.py
 │   ├── enhancement.py
 │   ├── evaluate.py
+│   ├── evaluate_cli.py
 │   ├── frequency.py
 │   ├── metrics.py
 │   ├── morphology.py
 │   ├── pipeline.py
 │   ├── restoration.py
-│   ├── run_pipeline.py
 │   └── segmentation.py
+├── tests/test_core.py
 └── report/
     ├── technical_report.md
     └── slides_outline.md
 ```
 
-## Setup and run
+The Phase 1/2 and Phase 3 notebooks are also stored at the repository root.
 
-Python 3.10+ is recommended.
+## Setup
+
+Python 3.11 is the recommended environment.
 
 ```bash
 python -m venv .venv
-# Windows:
+```
+
+Windows:
+
+```powershell
 .venv\Scripts\activate
-# macOS/Linux:
+```
+
+macOS/Linux:
+
+```bash
 source .venv/bin/activate
+```
+
+Install the pinned dependencies:
+
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Run the selected configuration on a local grayscale or RGB image:
+## Run and verify
+
+Run the core unit tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Run a selected pipeline on one image:
 
 ```bash
 python -m src.run_pipeline path/to/concrete_image.jpg --output prediction.png
 ```
 
-Choose a different pipeline explicitly when needed:
+The default configuration is Pipeline B with median kernel 7. Override the pipeline when comparing methods:
 
 ```bash
 python -m src.run_pipeline path/to/concrete_image.jpg --pipeline A --output prediction_A.png
 python -m src.run_pipeline path/to/concrete_image.jpg --pipeline C --output prediction_C.png
 ```
 
-The command writes a binary mask (white crack pixels on black background) and prints the crack-pixel count and crack-area percentage.
+Reproduce the saved final evaluation from the fixed test manifest (run from the repository root):
 
-## Reproducibility and evidence
+```bash
+python -m src.evaluate_cli --dataset-root path/to/CrackDataset/CrackDataset --split-csv test_set.csv --split-name test
+```
 
-- Install dependencies from `requirements.txt`.
-- Keep the split CSV files unchanged when reproducing the reported experiments.
-- Run the Phase 3 notebook from top to bottom in Google Colab after setting the dataset folder as described in `data/README.md`.
-- The notebook selects parameters using development data before evaluating the held-out test set.
-- The hand-worked examples and NumPy/OpenCV checks are in `experiments/`.
-- Do not compare results from different image resizing, split, or mask conventions as if they were the same experiment.
+The dataset root must contain `rgb/` and `BW/`. The evaluation command writes per-image and summary CSV files under `experiments/`. Do not use test results to tune or change parameters.
 
-## Known limitations and final-submission checklist
+## Reproducibility and experiment evidence
 
-The current measured test result has low precision and a substantial gap between development and test performance. The report must discuss this limitation and the failure cases, not claim production-level crack detection.
+- Keep the split CSV files unchanged.
+- Use the pinned package versions in `requirements.txt`.
+- Use the Phase 3 notebook for development sweeps, ablations, failure-case inspection and controlled-noise experiments.
+- The two NumPy implementations are checked against OpenCV and have hand-worked examples in `experiments/`.
+- The notebook's final-pipeline noise-robustness cell must be run in Colab to generate its per-run and summary CSV files. Those measurements are not claimed until the generated files are saved.
+- Save the per-image test CSV and actual failure-case figures generated by the notebook before exporting the report.
 
-Before the final course submission, verify that the final report PDF and presentation slides are exported into `report/`, that the held-out per-image test CSV and visual failure examples are included, that all stage timing and noise-level/seed results are exported from the notebook, and that the final Git commit is tagged `v1.0`. The repository currently contains editable report and slide-source documents; these are not substitutes for the required PDF and presentation exports.
+## Current submission gaps
+
+The repository contains editable report and slide-source Markdown, but the required report PDF and final slide deck are not yet present in `report/`. The current checked-in experiment evidence also does not include the complete parameter-sweep/ablation exports, final test per-image CSV, failure-case images, or completed final-pipeline noise-robustness CSVs. These must be generated from the notebook with the dataset available and added before tagging the submission.
+
+The final course submission requires the repository, an 8–10 page technical report PDF, final presentation slides and a live demo. Tag the final reviewed commit as `v1.0` only after all deliverables are present and checked.
