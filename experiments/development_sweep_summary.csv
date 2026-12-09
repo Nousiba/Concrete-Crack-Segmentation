@@ -1,0 +1,21 @@
+experiment,setting,development_images,mean_IoU,std_IoU,notes
+Pipeline A,contrast_stretch+Otsu,311,0.069071,0.138494,Initial pipeline comparison
+Pipeline B,median_kernel_5,311,0.143058,0.069878,Initial pipeline comparison
+Pipeline B,median_kernel_3,311,0.092270,0.041383,One-factor median kernel sweep
+Pipeline B,median_kernel_7,311,0.212346,0.101684,Selected development configuration
+Pipeline C,frequency_cutoff_20,311,0.132468,0.071373,One-factor frequency cutoff sweep
+Pipeline C,frequency_cutoff_35,311,0.084172,0.048272,Initial Pipeline C setting
+Pipeline C,frequency_cutoff_50,311,0.059725,0.031650,One-factor frequency cutoff sweep
+Pipeline C ablation,without_equalization,311,0.465223,0.117610,Highest recorded C ablation; not the selected final pipeline
+Pipeline C ablation,without_frequency,311,0.041093,0.019731,One-factor stage removal
+Pipeline C ablation,without_morphology,311,0.081093,0.044974,One-factor stage removal
+Pipeline C ablation,without_smoothing,311,0.081230,0.046505,One-factor stage removal
+Threshold,adaptive,311,0.049118,0.019589,Threshold method comparison
+Threshold,global_127,311,0.348830,0.186805,Threshold method comparison
+Threshold,Otsu,311,0.069071,0.138494,Threshold method comparison
+Morphology,size3_ellipse,311,0.084172,0.048272,Structuring element comparison
+Morphology,size3_rect,311,0.085453,0.049179,Structuring element comparison
+Morphology,size5_ellipse,311,0.091318,0.054488,Structuring element comparison
+Morphology,size5_rect,311,0.096226,0.057623,Structuring element comparison
+Morphology,size7_ellipse,311,0.098545,0.057393,Structuring element comparison
+Morphology,size7_rect,311,0.109207,0.062298,Structuring element comparison

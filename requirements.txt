@@ -1,6 +1,6 @@
-numpy
-opencv-python
-scikit-image
-scipy
-matplotlib
-pandas
+numpy==1.26.4
+opencv-python==4.10.0.84
+scipy==1.13.1
+scikit-image==0.24.0
+matplotlib==3.9.2
+pandas==2.2.3

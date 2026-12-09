@@ -1,0 +1,14 @@
+{
+  "pipeline": "B",
+  "smoothing_kernel": 7,
+  "development_mean_IoU": 0.21234598595465323,
+  "selection_source": "median_kernel_sweep",
+  "development_images": 311,
+  "test_images": 134,
+  "test_mean_IoU": 0.19455196828283747,
+  "test_std_IoU": 0.09707942553604174,
+  "test_mean_precision": 0.21888773508920487,
+  "test_mean_recall": 0.7071359320591746,
+  "test_mean_time_seconds": 0.06587422212687806,
+  "test_evaluation_status": "completed_once_after_development_selection"
+}

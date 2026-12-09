@@ -1,0 +1,3 @@
+operation,reference_library,match,max_absolute_difference
+3x3 mean filter,cv2.blur,True,0
+global threshold,cv2.threshold,True,0

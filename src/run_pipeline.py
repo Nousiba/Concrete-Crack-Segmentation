@@ -1,0 +1,51 @@
+"""Run a selected classical crack-segmentation pipeline on one image."""
+import argparse
+import json
+from pathlib import Path
+
+import cv2
+
+from .pipeline import run_pipeline
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Segment crack pixels in a concrete-surface image."
+    )
+    parser.add_argument("image", help="Path to an RGB or grayscale image")
+    parser.add_argument(
+        "--pipeline", choices=["A", "B", "C"], default=None,
+        help="Override the pipeline saved in the config file."
+    )
+    parser.add_argument(
+        "--config", default="configs/final_config.json",
+        help="Path to the final pipeline configuration JSON."
+    )
+    parser.add_argument("--output", default="prediction.png")
+    args = parser.parse_args()
+
+    config_path = Path(args.config)
+    if not config_path.exists():
+        parser.error(f"Configuration file not found: {config_path}")
+    cfg = json.loads(config_path.read_text(encoding="utf-8"))
+    pipeline_name = args.pipeline or cfg.get("pipeline", "B")
+
+    image = cv2.imread(args.image, cv2.IMREAD_GRAYSCALE)
+    if image is None:
+        parser.error(f"Could not read input image: {args.image}")
+
+    prediction, _, measurement = run_pipeline(image, pipeline_name, cfg)
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if not cv2.imwrite(str(output_path), prediction * 255):
+        raise OSError(f"Could not write prediction to: {output_path}")
+
+    print({
+        "pipeline": pipeline_name,
+        "output": str(output_path),
+        **measurement,
+    })
+
+
+if __name__ == "__main__":
+    main()

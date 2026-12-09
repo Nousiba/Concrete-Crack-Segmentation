@@ -1,155 +1,208 @@
 # Concrete Crack Segmentation Using Classical Digital Image Processing
 
-## Course Information
+**Course:** CSE281 — Digital Image Processing  
+**Institution:** Alamein International University, Faculty of Computer Science & Engineering  
+**Dataset:** Concrete Crack Segmentation (Çağlar Fırat Özgenel, Mendeley Data)  
+**Dataset DOI:** [10.17632/jwsn7tfbrp.1](https://doi.org/10.17632/jwsn7tfbrp.1)
 
-University: Alamein International University
+## Project overview
 
-Faculty: Computer Science and Engineering
+This project segments crack pixels in real concrete-surface photographs using classical image processing only. It produces a binary crack mask and estimates crack area in pixels and as a percentage of the image. No neural network or learned model is used.
 
-Course: Digital Image Processing
+The task is challenging because concrete texture, illumination changes, low contrast, noise, thin cracks and discontinuous crack structures can cause false detections or missed pixels.
 
-Course Code: CSE281
+## Team and assigned work packages
 
-## Team Members and Roles
+| Member | Assigned work package |
+|---|---|
+| Nousiba Adel | Tech lead, repository integration, data and baseline work |
+| Nada Elshahat | Image enhancement |
+| Maryam Yasser | Restoration and frequency-domain processing |
+| Mariam Emad | Segmentation and thresholding |
+| Yasmin Salah | Morphological refinement and evaluation |
 
-**Nousiba Adel**  
-Tech Lead & Data and Baseline Engineer
+The report contribution table records the assigned packages and expected evidence paths. The team must confirm exact authorship against the Git commit history before final submission.
 
-**Nada Elshahat**  
-Enhancement Engineer
+## Dataset and split
 
-**Maryam Yasser**  
-Restoration & Frequency Engineer
+- Matched image/mask pairs: **445**
+- Development split: **311 images**
+- Held-out test split: **134 images**
+- Split manifests: `development_set.csv` and `test_set.csv`
+- Dataset folders: `rgb/` and `BW/`
+- Images are resized consistently when the longest side exceeds 1024 pixels; masks use nearest-neighbour interpolation.
+- The test set is reserved for final evaluation and must not be used to select parameters.
 
-**Mariam Emad**  
-Segmentation Engineer
+The raw dataset is not duplicated in this repository. See [data/README.md](data/README.md) for the source and expected folder layout.
 
-**Yasmin Salah**  
-Morphology & Evaluation Engineer
+## Metrics
 
-## Project Overview
+**Primary segmentation metric — Intersection over Union (IoU):**
 
-This project aims to develop a classical digital image processing pipeline for detecting and segmenting cracks in concrete surfaces and estimating the percentage of cracked surface area.
+`IoU = TP / (TP + FP + FN)`
 
-## Problem Statement
+Precision and recall are reported as supporting metrics. MSE and PSNR are used for restoration/noise experiments, not as substitutes for segmentation IoU.
 
-Manual inspection of concrete cracks can be time-consuming and susceptible to human error. Automatic crack detection is challenging due to low contrast, uneven illumination, noise, irregular crack shapes, and complex surface textures.
+## Baselines and pipeline results
 
-The proposed system applies classical digital image processing techniques to identify cracks, generate binary segmentation masks, and measure the affected surface area.
+### Development baselines (311 images)
 
-## Target Users
+| Baseline | Mean IoU | Std. IoU | Mean precision | Mean recall |
+|---|---:|---:|---:|---:|
+| Fixed global threshold (T=127) | **0.447207** | 0.181969 | 0.727091 | 0.602065 |
+| Otsu + 3×3 opening | 0.062788 | 0.135047 | 0.082468 | 0.872768 |
 
-- Civil engineers.
-- Structural inspectors.
-- Infrastructure maintenance teams.
+The fixed global-threshold baseline is substantially stronger than the other baseline and all three initial pipelines on this development split.
 
-## Cost of Errors
+### Initial end-to-end pipeline comparison (311 images)
 
-Missing cracks may result in overlooking potential structural damage, while false detections may lead to unnecessary inspections and maintenance costs.
+| Pipeline | Mean IoU | Std. IoU | Mean precision | Mean recall | Mean time/image (s) |
+|---|---:|---:|---:|---:|---:|
+| A: contrast stretch + Otsu | 0.069071 | 0.138494 | 0.093543 | 0.847516 | 0.002423 |
+| B: contrast stretch + median(5) + adaptive threshold + Sobel union | 0.143058 | 0.069878 | 0.154210 | 0.741270 | 0.040346 |
+| C: contrast stretch + Gaussian smoothing + frequency filtering + adaptive threshold + morphology | 0.084172 | 0.048272 | 0.089434 | 0.642584 | 0.295121 |
 
-## Project Objectives
+A development median-kernel sweep selected Pipeline B with kernel size 7, with mean IoU **0.212346**. This is the best recorded candidate among Pipelines A, B and C, but it is **not** the best overall development method: the fixed-threshold baseline scored 0.447207. Pipeline B is about 52.5% lower in mean IoU than that baseline. This comparison must remain explicit in the report and presentation.
 
-- Detect cracks in concrete surface images.
-- Improve image contrast and visibility.
-- Reduce image noise.
-- Separate cracks from the background.
-- Generate binary crack masks.
-- Refine segmentation using morphological operations.
-- Calculate the percentage of cracked surface area.
-- Compare different image processing techniques.
-- Evaluate performance against ground truth masks.
+### Recorded held-out test result for Pipeline B, kernel 7 (134 images)
 
-## Dataset Information
+| Metric | Result |
+|---|---:|
+| Mean IoU | 0.194552 |
+| Sample standard deviation of IoU | 0.097079 |
+| Best IoU | 0.505781 (295.jpg) |
+| Worst IoU | 0.020183 (032.jpg) |
+| Mean precision | 0.218888 |
+| Mean recall | 0.707136 |
+| Mean processing time/image | 0.065874 s |
 
-Dataset Name: Concrete Crack Segmentation Dataset
+This test result belongs to Pipeline B with median kernel 7. No held-out test result for the fixed-threshold baseline is claimed in this repository. The low precision indicates many false-positive crack pixels; the result must not be described as production-ready crack detection.
 
-Author: Çağlar Fırat Özgenel
+## Pipeline definitions
 
-Source: Mendeley Data
+- **Pipeline A:** contrast stretching followed by Otsu thresholding.
+- **Pipeline B:** contrast stretching, median filtering, adaptive thresholding and union with a Sobel-derived edge mask.
+- **Pipeline C:** contrast stretching, optional histogram equalization, Gaussian smoothing, optional frequency-domain filtering, adaptive thresholding and optional morphological refinement.
 
-Dataset URL: https://data.mendeley.com/datasets/jwsn7tfbrp/1
+All three pipelines are implemented in `src/pipeline.py`. The selected configuration is stored in `configs/final_config.json`.
 
-DOI: 10.17632/jwsn7tfbrp.1
+## Repository structure
 
-The dataset contains real-world concrete surface images and corresponding pixel-level ground truth masks.
+```text
+.
+├── README.md
+├── development_set.csv
+├── test_set.csv
+├── baseline_results_dev.csv
+├── dev_per_image_trivial.csv
+├── configs/final_config.json
+├── data/README.md
+├── experiments/
+│   ├── experiment_log.csv
+│   ├── pipeline_comparison_development.csv
+│   ├── numpy_verification_phase3.csv
+│   └── hand_worked_examples_phase3.md
+├── src/
+│   ├── data.py
+│   ├── enhancement.py
+│   ├── evaluate.py
+│   ├── evaluate_cli.py
+│   ├── frequency.py
+│   ├── metrics.py
+│   ├── morphology.py
+│   ├── pipeline.py
+│   ├── restoration.py
+│   └── segmentation.py
+├── tests/test_core.py
+└── report/
+    ├── technical_report.md
+    └── slides_outline.md
+```
 
-## Input
+The Phase 1/2 and Phase 3 notebooks are also stored at the repository root.
 
-RGB concrete surface images.
+## Setup
 
-Image dimensions, bit depth, data type, and intensity range will be verified during dataset analysis.
+Python 3.11 is the recommended environment.
 
-## Output
+```bash
+python -m venv .venv
+```
 
-- Binary crack segmentation masks.
-- Crack area in pixels.
-- Crack area percentage.
+Windows:
 
-## Primary Evaluation Metric
+```powershell
+.venv\Scripts\activate
+```
 
-Intersection over Union (IoU).
+macOS/Linux:
 
-IoU measures the overlap between the predicted crack mask and the ground truth mask relative to their combined area.
+```bash
+source .venv/bin/activate
+```
 
-IoU = Intersection Area / Union Area
+Install the pinned dependencies:
 
-IoU is selected because it accounts for both missed cracks and incorrectly detected regions.
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-## Secondary Evaluation Metrics
+## Run and verify
 
-- Mean Squared Error (MSE).
-- Peak Signal-to-Noise Ratio (PSNR).
-- Processing time.
+Run the core unit tests:
 
-MSE and PSNR will be used for image restoration experiments.
+```bash
+python -m unittest discover -s tests -v
+```
 
-## Proposed Methodology
+Run a selected pipeline on one image:
 
-1. Dataset preparation.
-2. Image analysis.
-3. Baseline implementation.
-4. Image enhancement.
-5. Image restoration.
-6. Frequency-domain processing.
-7. Image segmentation.
-8. Morphological refinement.
-9. Crack area measurement.
-10. Performance evaluation.
+```bash
+python -m src.run_pipeline path/to/concrete_image.jpg --output prediction.png
+```
 
-## Baseline Methods
+The default configuration is Pipeline B with median kernel 7. Override the pipeline when comparing methods:
 
-**Baseline 1:** Fixed global thresholding with a threshold value of 127.
+```bash
+python -m src.run_pipeline path/to/concrete_image.jpg --pipeline A --output prediction_A.png
+python -m src.run_pipeline path/to/concrete_image.jpg --pipeline C --output prediction_C.png
+```
 
-**Baseline 2:** Otsu thresholding followed by morphological opening using a 3 × 3 structuring element.
+Reproduce the saved final evaluation from the fixed test manifest (run from the repository root):
 
-## Data Splitting
+```bash
+python -m src.evaluate_cli --dataset-root path/to/CrackDataset/CrackDataset --split-csv test_set.csv --split-name test
+```
 
-- Development Set: 70%.
-- Test Set: 30%.
+The dataset root must contain `rgb/` and `BW/`. The evaluation command writes per-image and summary CSV files under `experiments/`. Do not use test results to tune or change parameters.
 
-The development set will be used for experimentation and parameter tuning. The test set will be reserved exclusively for final evaluation.
+## Reproducibility and experiment evidence
 
-## Project Scope
+- Keep the split CSV files unchanged.
+- Use the pinned package versions in `requirements.txt`.
+- Use the Phase 3 notebook for development sweeps, ablations, failure-case inspection and controlled-noise experiments.
+- The two NumPy implementations are checked against OpenCV and have hand-worked examples in `experiments/`.
+- The notebook's final-pipeline noise-robustness cell must be run in Colab to generate its per-run and summary CSV files. Those measurements are not claimed until the generated files are saved.
+- Save the per-image test CSV and actual failure-case figures generated by the notebook before exporting the report.
 
-The project relies exclusively on classical digital image processing techniques without training machine learning or deep learning models.
+## Current submission gaps
 
-## Tools and Technologies
+The repository contains editable report and slide-source Markdown, but the required report PDF and final slide deck are not yet present in `report/`. The current checked-in experiment evidence also does not include the complete parameter-sweep/ablation exports, final test per-image CSV, failure-case images, or completed final-pipeline noise-robustness CSVs. These must be generated from the notebook with the dataset available and added before tagging the submission.
 
-- Python
-- NumPy
-- OpenCV
-- SciPy
-- scikit-image
-- Matplotlib
-- Pandas
-- Google Colab
-- GitHub
+The final course submission requires the repository, an 8–10 page technical report PDF, final presentation slides and a live demo. Tag the final reviewed commit as `v1.0` only after all deliverables are present and checked.
 
-## Milestone 1: Project Preparation
 
-- Problem selection.
-- Dataset selection and verification.
-- Problem formulation.
-- Primary metric selection.
-- Team role assignment.
-- GitHub repository preparation
+## Controlled-noise and restoration experiments
+
+Run the reproducible development-only experiments after downloading the dataset:
+
+```bash
+python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset
+```
+
+This produces per-run and summary CSV files for the frozen final pipeline under
+Gaussian and salt-and-pepper noise at three levels and three fixed seeds. It also
+compares mean, Gaussian and median restoration filters using MSE and PSNR.
+See [experiments/README.md](experiments/README.md) for details. The runner rejects
+the held-out test manifest; do not use test data for tuning.

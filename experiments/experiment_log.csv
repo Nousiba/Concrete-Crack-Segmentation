@@ -1,0 +1,12 @@
+run_id,date,author,pipeline,stage,method,parameters,random_seed,processing_time_seconds,metric_name,metric_value
+phase3_pipeline_A_development,2026-12-04,team,A,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.002423,mean_IoU,0.069071
+phase3_pipeline_A_development,2026-12-04,team,A,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.002423,mean_precision,0.093543
+phase3_pipeline_A_development,2026-12-04,team,A,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.002423,mean_recall,0.847516
+phase3_pipeline_B_development,2026-12-04,team,B,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.040346,mean_IoU,0.143058
+phase3_pipeline_B_development,2026-12-04,team,B,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.040346,mean_precision,0.15421
+phase3_pipeline_B_development,2026-12-04,team,B,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.040346,mean_recall,0.74127
+phase3_pipeline_C_development,2026-12-04,team,C,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.295121,mean_IoU,0.084172
+phase3_pipeline_C_development,2026-12-04,team,C,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.295121,mean_precision,0.089434
+phase3_pipeline_C_development,2026-12-04,team,C,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.295121,mean_recall,0.642584
+phase3_numpy_mean_filter,2026-12-09,team,checkpoint_3,NumPy-library verification,3x3 mean filter,patch=3x3; BORDER_REFLECT,,0.0004966560000099207,max_absolute_difference,0
+phase3_numpy_global_threshold,2026-12-09,team,checkpoint_3,NumPy-library verification,global threshold,patch=3x3; T=5; output 1 if pixel<T,,0.000070966,max_absolute_difference,0
