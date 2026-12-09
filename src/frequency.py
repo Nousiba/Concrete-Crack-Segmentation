@@ -1,10 +1,14 @@
+"""DFT spectrum and ideal, Butterworth and Gaussian frequency-domain filters."""
 import cv2
 import numpy as np
+
 def centered_spectrum(image):
+    """Return the centred log-magnitude spectrum of an image."""
     f = np.fft.fftshift(np.fft.fft2(image.astype(np.float32)))
     return 20 * np.log(np.abs(f) + 1)
 
 def frequency_filter(image, kind="gaussian_low", cutoff=35, order=2):
+    """Filter in the frequency domain and return image, spectrum and mask."""
     rows, cols = image.shape
     u = np.arange(rows) - rows // 2
     v = np.arange(cols) - cols // 2
