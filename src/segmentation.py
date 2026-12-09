@@ -1,19 +1,26 @@
+
+   """Edge detection, thresholding and gradient masks for crack segmentation."""
 import cv2
 import numpy as np
+
 def otsu_mask(gray):
+    """Threshold with Otsu and return a binary crack mask."""
     _, result = cv2.threshold(gray, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     return result.astype(np.uint8)
 
 def global_mask(gray, threshold=127):
+    """Threshold at a fixed value and return a binary mask."""
     return (gray < threshold).astype(np.uint8)
 
 def adaptive_mask(gray, block_size=31, c=5):
+    """Threshold locally with a Gaussian window and return a mask."""
     block_size = max(3, int(block_size) | 1)
     result = cv2.adaptiveThreshold(gray, 1, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
                                    cv2.THRESH_BINARY_INV, block_size, c)
     return result.astype(np.uint8)
 
 def gradient_masks(gray):
+    """Return Roberts, Prewitt, Sobel, Laplacian and LoG edge masks."""
     outputs = {}
     for name, code in [("roberts", None), ("prewitt", None), ("sobel", None)]:
         if name == "roberts":
@@ -22,8 +29,14 @@ def gradient_masks(gray):
             gx = cv2.filter2D(gray, cv2.CV_32F, kx)
             gy = cv2.filter2D(gray, cv2.CV_32F, ky)
         elif name == "prewitt":
-            gx = cv2.filter2D(gray, cv2.CV_32F, np.array([[-1,0,1],[-1,0,1],[-1,0,1]],np.float32))
-            gy = cv2.filter2D(gray, cv2.CV_32F, np.array([[-1,-1,-1],[0,0,0],[1,1,1]],np.float32))
+            kernel_x = np.array(
+                [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], np.float32
+            )
+            kernel_y = np.array(
+                [[-1, -1, -1], [0, 0, 0], [1, 1, 1]], np.float32
+            )
+            gx = cv2.filter2D(gray, cv2.CV_32F, kernel_x)
+            gy = cv2.filter2D(gray, cv2.CV_32F, kernel_y)
         else:
             gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
             gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
