@@ -182,3 +182,12 @@ The project implements three modular classical segmentation pipelines, two basel
 3. OpenCV documentation, https://docs.opencv.org/.
 4. NumPy documentation, https://numpy.org/doc/.
 5. SciPy documentation, https://docs.scipy.org/doc/scipy/.
+
+
+## AI assistance disclosure
+
+Generative AI assistance was used during project review, debugging support, and
+documentation/code refinement. The team remains responsible for reviewing,
+understanding, testing, and verifying every submitted implementation and claim.
+All numerical results in this report must come from the recorded experiment
+outputs; AI assistance is not a source of experimental measurements.
