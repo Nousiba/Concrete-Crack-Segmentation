@@ -22,8 +22,14 @@ def gradient_masks(gray):
             gx = cv2.filter2D(gray, cv2.CV_32F, kx)
             gy = cv2.filter2D(gray, cv2.CV_32F, ky)
         elif name == "prewitt":
-            gx = cv2.filter2D(gray, cv2.CV_32F, np.array([[-1,0,1],[-1,0,1],[-1,0,1]],np.float32))
-            gy = cv2.filter2D(gray, cv2.CV_32F, np.array([[-1,-1,-1],[0,0,0],[1,1,1]],np.float32))
+            kernel_x = np.array(
+                [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], np.float32
+            )
+            kernel_y = np.array(
+                [[-1, -1, -1], [0, 0, 0], [1, 1, 1]], np.float32
+            )
+            gx = cv2.filter2D(gray, cv2.CV_32F, kernel_x)
+            gy = cv2.filter2D(gray, cv2.CV_32F, kernel_y)
         else:
             gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
             gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
