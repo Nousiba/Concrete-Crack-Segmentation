@@ -89,3 +89,20 @@ The dataset will be accessed through Google Drive and Google Colab. Large raw im
 
 ## Current Status
 Dataset preparation, image-mask pairing, image analysis, metric testing, and baseline experiments have been completed successfully. A total of 445 matching image-mask pairs were identified. Dataset licence has been verified as CC BY 4.0.
+
+## Reproducing the current repository runs
+
+The fixed manifests in the repository contain **311 development pairs** and **134 held-out test pairs** (445 total). The Phase 3 notebook currently expects the extracted dataset at:
+
+`/content/drive/MyDrive/CrackDataset/CrackDataset`
+
+The expected layout is:
+
+```text
+CrackDataset/
+└── CrackDataset/
+    ├── rgb/
+    └── BW/
+```
+
+Pair files using the image and mask columns in `development_set.csv` and `test_set.csv`; do not assume extensions are identical. Keep the manifests unchanged when reproducing the reported results. The test set must remain held out until development selection is frozen. The raw dataset is not stored in this GitHub repository.
