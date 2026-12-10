@@ -286,3 +286,5 @@ def measure(mask):
         "rle_ratio_vs_uint8": pixels / rle_bytes,
         "huffman_ratio_vs_uint8": pixels / huffman_bytes,
     }
+
+    
