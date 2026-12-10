@@ -57,4 +57,3 @@ def component_table(mask):
                      "centroid_x": float(centroids[idx, 0]),
                      "centroid_y": float(centroids[idx, 1])})
     return rows
-
