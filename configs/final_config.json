@@ -10,5 +10,16 @@
   "test_mean_precision": 0.21888773508920487,
   "test_mean_recall": 0.7071359320591746,
   "test_mean_time_seconds": 0.06587422212687806,
-  "test_evaluation_status": "completed_once_after_development_selection"
+  "test_evaluation_status": "completed_once_after_development_selection",
+  "selection_scope": "best among the three unmodified end-to-end pipelines only; not the best overall development configuration",
+  "development_baseline_fixed_threshold_mean_IoU": 0.378255,
+  "development_best_ablation": {
+    "pipeline": "C",
+    "config": {
+      "use_equalization": false
+    },
+    "mean_IoU": 0.465223,
+    "status": "development_only_not_evaluated_on_test"
+  },
+  "selection_note": "The recorded Pipeline B kernel-7 configuration and its test metrics are retained as the historical final evaluation. The C-without-equalization ablation scored higher on development data but has no test result. Do not rerun or tune on the held-out test set."
 }
