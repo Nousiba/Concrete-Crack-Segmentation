@@ -59,6 +59,15 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             order_filter(self.image, size=4)
 
+    def test_midpoint_does_not_overflow_uint8(self):
+        image = np.full((3, 3), 200, dtype=np.uint8)
+        np.testing.assert_array_equal(order_filter(image, 3, "midpoint"), image)
+
+    def test_alpha_trimmed_identity_for_single_pixel_window(self):
+        np.testing.assert_array_equal(
+            order_filter(self.image, 1, "alpha_trimmed"), self.image
+        )
+
     def test_frequency_filter_preserves_shape_and_type(self):
         filtered, spectrum, mask = frequency_filter(
             self.image, kind="gaussian_low", cutoff=12
