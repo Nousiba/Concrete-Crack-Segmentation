@@ -6,6 +6,7 @@ from pathlib import Path
 import cv2
 
 from .profiling import profile_pipeline
+from .data import load_image
 
 
 def main():
@@ -30,9 +31,10 @@ def main():
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     pipeline_name = args.pipeline or cfg.get("pipeline", "B")
 
-    image = cv2.imread(args.image, cv2.IMREAD_GRAYSCALE)
-    if image is None:
-        parser.error(f"Could not read input image: {args.image}")
+    try:
+        _, image = load_image(args.image, cfg.get("max_side", 1024))
+    except ValueError as exc:
+        parser.error(str(exc))
 
     prediction, _, measurement, stage_times = profile_pipeline(image, pipeline_name, cfg)
     output_path = Path(args.output)
