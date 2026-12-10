@@ -115,7 +115,7 @@ The test result is lower than the development selection score. Precision is subs
 
 ## 8. Failure analysis
 
-The saved Phase 3 notebook evaluates the selected pipeline per test image and ranks low-IoU cases. The five lowest-IoU cases in the recorded test output include 032.jpg (0.020183), 031.jpg (0.020848), 027.jpg (0.023054), 018.jpg (0.027354) and 025.jpg (0.030057).
+The saved Phase 3 notebook evaluates the selected pipeline per test image and ranks low-IoU cases. The five lowest-IoU cases in the recorded test output include 032.jpg (0.020183), 031.jpg (0.020848), 027.jpg (0.023054), 018.jpg (0.027354) and 025.jpg (0.030057). The full recorded top-20 table has been preserved in `experiments/worst_test_cases_top20.csv`; the evidence-backed aggregate interpretation is in `experiments/failure_analysis.md`.
 
 The aggregate metrics establish one clear failure symptom: false-positive crack pixels are common, as indicated by low precision alongside higher recall. Pipeline B's adaptive threshold and Sobel-edge union are plausible sources of false detections on textured concrete. This is a hypothesis based on the method and aggregate metrics, not a verified visual category label. Insert the actual saved worst-case input, ground-truth and prediction images before describing specific visual failure categories.
 
@@ -125,9 +125,11 @@ A possible next experiment is to evaluate a stricter edge-union rule or require 
 
 ## 9. NumPy verification and hand-worked examples
 
-The Phase 3 evidence includes a 3×3 mean-filter example and a global-threshold example. Both NumPy outputs matched their OpenCV references exactly in the recorded checks (maximum absolute difference 0). The worked calculations are in `experiments/hand_worked_examples_phase3.md`; the verification table is `experiments/numpy_verification_phase3.csv`.
+The original recorded Phase 3 checkpoint verified two NumPy implementations against OpenCV: a 3×3 mean filter and a global threshold. Both matched exactly, with maximum absolute difference 0. The worked calculations are in `experiments/hand_worked_examples_phase3.md`, and the original recorded comparison is in `experiments/numpy_verification_phase3.csv`.
 
-The mean-filter center pixel is 50. With reflected border handling, the top-left neighbourhood has a mean of 210/9 = 23.33, rounded to 23. The threshold example uses T=5 and assigns 1 to pixels strictly below T and 0 otherwise.
+To satisfy the individual-work requirement, ten additional shared NumPy reference operations are now organized in `src/numpy_ops.py`: global threshold, IoU, negative transform, contrast stretching, mean filter, median filter, Gaussian filter, Sobel magnitude, binary dilation and binary erosion. The proposed member-to-operation evidence mapping is in `experiments/numpy_assignment_matrix.md`. Automated tests are in `tests/test_numpy_ops.py`. These shared implementations are not proof of individual authorship: each member must run the tests, understand their two assigned operations, and record an experiment they personally performed.
+
+The mean-filter center pixel is 50. With reflected border handling, the top-left neighbourhood has a mean of 210/9 = 23.33, rounded to 23. The threshold example uses T=5 and assigns 1 to pixels strictly below T and 0 otherwise. The new automated verification suite must pass in the final runtime before the additional eight operations are claimed as verified.
 
 ## 10. Deployment and reproducibility
 
@@ -149,7 +151,7 @@ Run unit tests with:
 python -m unittest discover -s tests -v
 ```
 
-The notebook is used for development sweeps, ablations, failure inspection and noise experiments. Its final-pipeline noise-robustness cell must be executed in the Colab environment with the dataset available; the per-run and summary CSV files must then be added to the repository. The final report should state the Python and package versions and runtime environment used.
+The organized notebooks are in `notebooks/`. The dedicated `03_noise_robustness.ipynb` runs the missing controlled-noise and restoration experiments on the 311-image development split only. The corresponding CLI is `python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset --split-csv development_set.csv`; use `--skip-restoration` or `--skip-noise` to run the two experiment families separately. The generated four CSVs must be committed after actual execution. The final report should state the Python and package versions and runtime environment used.
 
 ## 11. Limitations, ethical considerations and future work
 
