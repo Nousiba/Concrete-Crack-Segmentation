@@ -1,6 +1,0 @@
-baseline,method,mean_IoU,std_IoU,mean_precision,mean_recall,development_images
-trivial,Fixed threshold 127,0.378255,0.171912,0.710584,0.517029,311
-simple,Otsu + opening,0.071449,0.138029,0.098287,0.831647,311
-pipeline_A,Pipeline A,0.069071,0.138494,0.093543,0.847516,311
-pipeline_B_kernel_7,Pipeline B (median kernel 7),0.212346,0.101684,0.241186,0.704336,311
-pipeline_C,Pipeline C,0.084172,0.048272,0.089434,0.642584,311
