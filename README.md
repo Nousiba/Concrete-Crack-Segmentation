@@ -56,11 +56,11 @@ The fixed global-threshold baseline is substantially stronger than the other bas
 
 ### Initial end-to-end pipeline comparison (311 images)
 
-| Pipeline | Mean IoU | Std. IoU | Mean precision | Mean recall | Mean time/image (s) |
-|---|---:|---:|---:|---:|---:|
-| A: contrast stretch + Otsu | 0.069071 | 0.138494 | 0.093543 | 0.847516 | 0.002423 |
-| B: contrast stretch + median(7) + adaptive threshold + Sobel union | 0.212346 | 0.101684 | 0.241186 | 0.704336 | Not recorded in this comparison |
-| C: contrast stretch + Gaussian smoothing + frequency filtering + adaptive threshold + morphology | 0.084172 | 0.048272 | 0.089434 | 0.642584 | Not recorded in this comparison |
+| Pipeline | Mean IoU | Std. IoU | Mean precision | Mean recall |
+|---|---:|---:|---:|---:|
+| A: contrast stretch + Otsu | 0.069071 | 0.138494 | 0.093543 | 0.847516 |
+| B: contrast stretch + median(7) + adaptive threshold + Sobel union | 0.212346 | 0.101684 | 0.241186 | 0.704336 |
+| C: contrast stretch + Gaussian smoothing + frequency filtering + adaptive threshold + morphology | 0.084172 | 0.048272 | 0.089434 | 0.642584 |
 
 A development median-kernel sweep gave Pipeline B (kernel 7) a mean IoU of **0.212346**, the highest among the three unmodified pipelines. However, the fixed-threshold baseline scored **0.378255**, and the Pipeline C ablation without histogram equalization scored **0.465223** on development data. Thus B is the recorded test-evaluated candidate, not the best overall development configuration. The no-equalization C ablation has no test result and must not be evaluated on the test split now.
 
