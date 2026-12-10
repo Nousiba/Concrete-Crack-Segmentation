@@ -212,15 +212,13 @@ The dataset root must contain `rgb/` and `BW/`. The evaluation command writes pe
 
 ## Current submission status
 
-The repository now has an organized `notebooks/` folder, a focused development-only noise experiment notebook, ten NumPy reference operations with automated checks, a saved top-20 failure table, and a command-line demo guide.
+The repository has an organized `notebooks/` folder, a focused development-only noise experiment notebook, ten NumPy reference operations with automated checks, a saved top-20 failure table, the final 8–10 page report PDF and the 15-slide deck under `report/`, and a command-line demo guide. The unit test suite passes with `python -m unittest discover -s tests -v`.
 
-Still outstanding before the final course hand-in:
-- Run `notebooks/03_noise_robustness.ipynb` on the actual 311-image development set and commit all four generated noise/restoration CSVs.
-- Run `python -m unittest discover -s tests -v` in the target Colab/runtime and fix any environment-specific failures.
+Before the final course hand-in:
+- The noise-robustness and restoration results in the deck and report come from the corresponding cells of `notebooks/02_results.ipynb`, whose saved outputs are committed. `notebooks/03_noise_robustness.ipynb` regenerates the same runs as four per-run CSVs in `experiments/` for anyone who wants the raw numbers alongside the tables.
 - Have every member personally verify and explain their two NumPy operations and record one experiment they actually performed; the assignment matrix is not proof of individual authorship.
-- Export the 20 saved failure-case visual panels into `experiments/failure_examples/` and complete visual failure categories from the actual images/intermediate stages.
-- Add the final 8–10 page report PDF and final slide deck under `report/`. The Markdown sources are editable drafts.
-- Confirm the report contribution table against actual Git history and verify the live demo on the presentation machine.
+- Export the 20 failure-case panels that `notebooks/02_results.ipynb` generates into a committed figure folder, and complete the visual failure categories from the actual images and intermediate stages.
+- Confirm the report contribution table against the actual Git history and verify the live demo on the presentation machine.
 
 The test result in `experiments/final_test_summary.csv` is historical and must not be rerun for tuning. The final `v1.0` tag should only be moved/created after all required artifacts are present and verified.
 
