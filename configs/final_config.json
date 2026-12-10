@@ -10,5 +10,8 @@
   "test_mean_precision": 0.21888773508920487,
   "test_mean_recall": 0.7071359320591746,
   "test_mean_time_seconds": 0.06587422212687806,
-  "test_evaluation_status": "completed_once_after_development_selection"
+  "test_evaluation_status": "completed_once_after_development_selection",
+  "adaptive_block_size": 31,
+  "adaptive_C": 5,
+  "max_side": 1024
 }
