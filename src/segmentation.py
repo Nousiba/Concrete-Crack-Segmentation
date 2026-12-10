@@ -1,19 +1,47 @@
+"""Thresholding and edge-based masks that turn a grayscale image into a binary crack mask.
+
+Work package: segmentation and thresholding.
+"""
+
 import cv2
 import numpy as np
 def otsu_mask(gray):
+    """Threshold a grayscale image with Otsu and keep the dark side.
+
+    Takes a 2-D grayscale image. Returns a uint8 mask of the same shape with 1
+    where the pixel is darker than the Otsu threshold, which is the crack class.
+    """
     _, result = cv2.threshold(gray, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     return result.astype(np.uint8)
 
 def global_mask(gray, threshold=127):
+    """Threshold a grayscale image at one fixed global value.
+
+    Takes a 2-D grayscale image and the threshold (127 by default). Returns a
+    uint8 mask of the same shape with 1 where the pixel is strictly below it.
+    """
     return (gray < threshold).astype(np.uint8)
 
 def adaptive_mask(gray, block_size=31, c=5):
+    """Adaptive Gaussian thresholding that keeps the dark side.
+
+    Takes a 2-D grayscale image, a block size and the constant C subtracted
+    from the local mean. The block size is rounded up to an odd number of at
+    least 3. Returns a uint8 mask of the same shape with values 0 and 1.
+    """
     block_size = max(3, int(block_size) | 1)
     result = cv2.adaptiveThreshold(gray, 1, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
                                    cv2.THRESH_BINARY_INV, block_size, c)
     return result.astype(np.uint8)
 
 def gradient_masks(gray):
+    """Edge and second-derivative masks for one grayscale image.
+
+    Takes a 2-D grayscale image. Returns a dict keyed "roberts", "prewitt",
+    "sobel", "laplacian" and "log". The three gradient maps are normalised and
+    thresholded with Otsu; the laplacian and log maps keep the strongest 15
+    percent of absolute responses. Every value is a uint8 mask with 0/1.
+    """
     outputs = {}
     for name, code in [("roberts", None), ("prewitt", None), ("sobel", None)]:
         if name == "roberts":
