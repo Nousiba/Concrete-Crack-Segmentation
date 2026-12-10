@@ -6,6 +6,27 @@ import numpy as np
 import pandas as pd
 
 
+def prepare_rgb(rgb, max_side=1024):
+    """Resize RGB consistently and return the RGB and grayscale arrays."""
+    if max_side is not None and max_side <= 0:
+        raise ValueError("max_side must be positive or None")
+    height, width = rgb.shape[:2]
+    if max_side is not None:
+        scale = min(1.0, float(max_side) / max(height, width))
+        if scale < 1:
+            size = (max(1, round(width * scale)), max(1, round(height * scale)))
+            rgb = cv2.resize(rgb, size, interpolation=cv2.INTER_AREA)
+    return rgb, cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+
+
+def load_image(path, max_side=1024):
+    """Read an image with the same preparation as a dataset pair."""
+    bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise ValueError(f"Could not read input image: {path}")
+    return prepare_rgb(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), max_side)
+
+
 def load_pair(dataset_root, image_name, mask_name, max_side=1024):
     """Load one RGB image/mask pair and return RGB, grayscale, and binary mask."""
     if max_side is not None and max_side <= 0:
@@ -29,21 +50,11 @@ def load_pair(dataset_root, image_name, mask_name, max_side=1024):
             f"{bgr.shape[:2]} vs {raw_mask.shape}"
         )
 
-    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-    height, width = raw_mask.shape
-    if max_side is not None:
-        scale = min(1.0, float(max_side) / max(height, width))
-        if scale < 1:
-            size = (
-                max(1, round(width * scale)),
-                max(1, round(height * scale)),
-            )
-            rgb = cv2.resize(rgb, size, interpolation=cv2.INTER_AREA)
-            raw_mask = cv2.resize(
-                raw_mask, size, interpolation=cv2.INTER_NEAREST
-            )
-
-    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    rgb, gray = prepare_rgb(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), max_side)
+    if raw_mask.shape != gray.shape:
+        raw_mask = cv2.resize(
+            raw_mask, (gray.shape[1], gray.shape[0]), interpolation=cv2.INTER_NEAREST
+        )
     mask = (raw_mask > 0).astype(np.uint8)
     return rgb.astype(np.uint8), gray.astype(np.uint8), mask
 
