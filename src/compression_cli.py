@@ -1,5 +1,4 @@
 """Measure lossless compression of the frozen pipeline's output masks.
-
 Runs the frozen configuration over one split, compresses every prediction mask
 with run-length encoding and with Huffman coding, decodes both back and
 verifies the round trip, then writes per-image and summary CSV files.
