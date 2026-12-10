@@ -35,6 +35,10 @@ def parse_args():
         "--skip-restoration", action="store_true",
         help="Skip the separate restoration-filter comparison.",
     )
+    parser.add_argument(
+        "--skip-noise", action="store_true",
+        help="Skip final-pipeline segmentation robustness under noise.",
+    )
     return parser.parse_args()
 
 
@@ -71,23 +75,27 @@ def main():
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    robustness = evaluate_noise_robustness(
-        args.dataset_root,
-        split,
-        pipeline,
-        pipeline_config,
-        levels=tuple(args.levels),
-        seeds=tuple(args.seeds),
-    )
-    robustness.to_csv(
-        output_dir / "final_pipeline_noise_robustness_per_run.csv",
-        index=False,
-    )
-    summary = summarize_noise_robustness(robustness)
-    summary.to_csv(
-        output_dir / "final_pipeline_noise_robustness_summary.csv",
-        index=False,
-    )
+    if args.skip_noise and args.skip_restoration:
+        raise ValueError("At least one experiment family must be enabled.")
+
+    if not args.skip_noise:
+        robustness = evaluate_noise_robustness(
+            args.dataset_root,
+            split,
+            pipeline,
+            pipeline_config,
+            levels=tuple(args.levels),
+            seeds=tuple(args.seeds),
+        )
+        robustness.to_csv(
+            output_dir / "final_pipeline_noise_robustness_per_run.csv",
+            index=False,
+        )
+        summary = summarize_noise_robustness(robustness)
+        summary.to_csv(
+            output_dir / "final_pipeline_noise_robustness_summary.csv",
+            index=False,
+        )
 
     if not args.skip_restoration:
         restoration = restoration_experiment(args.dataset_root, split)
@@ -107,7 +115,8 @@ def main():
 
     print(f"Development images: {len(split)}")
     print(f"Frozen pipeline: {pipeline}")
-    print(f"Noise levels: {args.levels}; seeds: {args.seeds}")
+    if not args.skip_noise:
+        print(f"Noise levels: {args.levels}; seeds: {args.seeds}")
     print(f"Saved experiment outputs to: {output_dir.resolve()}")
 
 
