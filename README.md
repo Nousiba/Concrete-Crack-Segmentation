@@ -120,6 +120,7 @@ All three pipelines are implemented in `src/pipeline.py`. The selected configura
 │   ├── numpy_ops.py
 │   ├── morphology.py
 │   ├── pipeline.py
+│   ├── profiling.py
 │   ├── restoration.py
 │   └── segmentation.py
 ├── tests/test_core.py
