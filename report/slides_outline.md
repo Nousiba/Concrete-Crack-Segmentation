@@ -2,9 +2,9 @@
 
 > This is a slide outline, not the deck. Every number below comes from the executed
 > `notebooks/02_results.ipynb`. Where a value is marked "from cell N", copy it from that
-> cell's output when building the slide. Do not take numbers from `experiments/*.csv`,
-> `README.md` or the report: they still carry the earlier baseline run (0.447207 and
-> 0.062788) and will contradict the deck.
+> cell's output when building the slide. The README, the report and
+> `baseline_results_dev.csv` carry the same numbers, so any of them can be used to check a
+> value.
 
 ## Slide 1. Title and team (30 sec)
 
@@ -71,12 +71,12 @@ Then the two comparisons that decide how the project is judged:
 - On the same held-out test set the fixed threshold scores **0.3891**, about double the
   selected pipeline. Pipeline B did not beat the trivial baseline.
 - On development, the no-equalization ablation scored **0.4652**, also above the selected
-  configuration.Be ready to answer why B with kernel 7 was selected anyway: the selection ranking compared
+  configuration.
+
+Be ready to answer why B with kernel 7 was selected anyway: the selection ranking compared
 Pipelines A, B and C only, so the fixed-threshold baseline and the later ablation were never
 candidates in it. The honest answer is that the selection should have been revisited on
-development data once those numbers existed, and it was not.
-
-## Slide 8. Failure analysis (70 sec)
+development data once those numbers existed, and it was not.## Slide 8. Failure analysis (70 sec)
 
 Show the worst-20 table from cell 18 and the saved figures in
 `experiments/notebook_outputs/failure_cases/`. Name the two or three lowest-IoU images and
@@ -121,7 +121,6 @@ From the executed `notebooks/02_results.ipynb` only:
 - cell 16: held-out test summary, including standard deviation, precision, recall, time
 - cell 18: the worst-20 test images
 
-Do not use `experiments/baseline_results_dev.csv`, the README baseline table or section 4 of
-the report: all three still show 0.447207 and 0.062788 from the earlier baseline run. Update
-them to the same numbers the deck uses, or the deck and the report will disagree in front of
-the examiner.
+The README baseline table, section 4 of the report and the root `baseline_results_dev.csv`
+now carry the same baseline numbers the deck uses, so a value can be checked in any of the
+three.
