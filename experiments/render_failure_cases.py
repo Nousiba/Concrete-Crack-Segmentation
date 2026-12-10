@@ -8,6 +8,7 @@ import pandas as pd
 
 from src.data import load_pair
 from src.pipeline import run_pipeline
+from src.segmentation import gradient_masks
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -26,6 +27,8 @@ def main():
         panels = [("Input", rgb), ("Ground truth", truth)]
         panels.extend((key, value) for key, value in stages.items()
                       if key != "prediction")
+        if "median" in stages:
+            panels.append(("Sobel mask", gradient_masks(stages["median"])["sobel"]))
         panels.append(("Final mask", prediction))
         fig, axes = plt.subplots(2, (len(panels) + 1) // 2, figsize=(15, 7))
         for ax in axes.flat:
