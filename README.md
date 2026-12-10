@@ -11,6 +11,16 @@ This project segments crack pixels in real concrete-surface photographs using cl
 
 The task is challenging because concrete texture, illumination changes, low contrast, noise, thin cracks and discontinuous crack structures can cause false detections or missed pixels.
 
+## Final submission files
+
+- [Technical report (PDF)](report/technical_report.pdf)
+- [Presentation (PowerPoint)](report/Presentation.pptx)
+- [Archived experiment evidence (ZIP)](experiments/Experiments.zip)
+- [Source code](src/), [notebooks](notebooks/), and [dataset instructions](data/README.md)
+- [Automated test results](https://github.com/Nousiba/Concrete-Crack-Segmentation/actions/runs/48628321956) — successful on the code revision of 10 December 2026 (`f58ae2b`).
+
+The repository's `main` branch is the submission reference. The historical `v1.0` tag predates the final merge and should not be used to download the current submission.
+
 ## Live demo
 
 A deployed public demo runs the frozen final pipeline on any uploaded concrete photograph: [concrete-crack-segmentation-cfonrfy9zvjmbnncc4aofq.streamlit.app](https://concrete-crack-segmentation-cfonrfy9zvjmbnncc4aofq.streamlit.app). The app entry point is `streamlit_app.py`; the deployment installs `requirements.txt` and the system packages in `packages.txt` (`libgl1`, `libglib2.0-0`, needed by OpenCV).
@@ -111,13 +121,20 @@ All three pipelines are implemented in `src/pipeline.py`. The selected configura
 ├── test_set.csv
 ├── baseline_results_dev.csv
 ├── dev_per_image_trivial.csv
-├── configs/final_config.json
+├── configs/
+│   ├── final_config.json
+│   ├── pipeline_A.json
+│   ├── pipeline_B.json
+│   └── pipeline_C.json
 ├── data/README.md
 ├── notebooks/
 │   ├── 01_image_analysis.ipynb
 │   ├── 02_results.ipynb
 │   └── 03_noise_robustness.ipynb
 ├── experiments/
+│   ├── Experiments.zip
+│   ├── failure_stage_counts.csv
+│   ├── final_test_summary.csv
 │   ├── experiment_log.csv
 │   ├── pipeline_comparison_development.csv
 │   ├── numpy_verification_phase3.csv
@@ -141,9 +158,17 @@ All three pipelines are implemented in `src/pipeline.py`. The selected configura
 │   ├── restoration.py
 │   ├── run_pipeline.py
 │   └── segmentation.py
-├── tests/test_core.py
+├── tests/
+│   ├── test_core.py
+│   └── test_numpy_ops.py
+├── streamlit_app.py
+├── requirements.txt
+├── packages.txt
 └── report/
+    ├── technical_report.pdf
+    ├── Presentation.pptx
     ├── technical_report.md
+    ├── submission_review.md
     └── slides_outline.md
 ```
 
@@ -214,7 +239,7 @@ The dataset root must contain `rgb/` and `BW/`. The evaluation command writes pe
 
 ## Submission state
 
-The existing `v1.0` tag must be checked and moved to the approved final submission commit by the repository maintainer. It has an organized `notebooks/` folder, a focused development-only noise experiment notebook, ten NumPy reference operations with automated checks, a saved top-20 failure table, the final report PDF and the 15-slide deck under `report/`, and a command-line demo guide. The unit test suite passes with `python -m unittest discover -s tests -v`.
+The final submission fixes and revised deliverables were merged into `main` on 10 December 2026. The subsequent code revision `f58ae2b` passed the GitHub Actions Python test workflow. The final PDF and PowerPoint are linked above. The historical `v1.0` tag remains older than `main`; use the default branch for the current submission. Team authorship confirmation and verification of the live demo remain the responsibility of the team.
 
 The noise-robustness and restoration results in the deck and report come from the corresponding cells of `notebooks/02_results.ipynb`, whose saved outputs are committed. `notebooks/03_noise_robustness.ipynb` regenerates the same runs as four per-run CSVs in `experiments/` for anyone who wants the raw numbers alongside the tables.
 
