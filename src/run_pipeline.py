@@ -5,7 +5,7 @@ from pathlib import Path
 
 import cv2
 
-from .pipeline import run_pipeline
+from .profiling import profile_pipeline
 
 
 def main():
@@ -34,7 +34,7 @@ def main():
     if image is None:
         parser.error(f"Could not read input image: {args.image}")
 
-    prediction, _, measurement = run_pipeline(image, pipeline_name, cfg)
+    prediction, _, measurement, stage_times = profile_pipeline(image, pipeline_name, cfg)
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if not cv2.imwrite(str(output_path), prediction * 255):
@@ -44,6 +44,7 @@ def main():
         "pipeline": pipeline_name,
         "output": str(output_path),
         **measurement,
+        "stage_times_seconds": stage_times,
     })
 
 
