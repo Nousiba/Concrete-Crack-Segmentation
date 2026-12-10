@@ -18,7 +18,7 @@ python -m src.run_pipeline path/to/concrete_image.jpg --pipeline A --output pred
 python -m src.run_pipeline path/to/concrete_image.jpg --pipeline C --output prediction_C.png
 ```
 
-The command prints the pipeline name, output path, crack-pixel count and
-crack-area percentage. Open the saved PNG beside the input image during the live
+The command prints the pipeline name, output path, crack-pixel count,
+crack-area percentage, and measured time for each pipeline stage. Open the saved PNG beside the input image during the live
 demo. This is the command-line demo option permitted by the project specification;
 it does not require a new web framework or paid service.
