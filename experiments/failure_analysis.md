@@ -27,3 +27,7 @@ visually reviewed.
 ## Visual inspection status
 
 The executed Phase 3 notebook displayed input, ground-truth and prediction panels for the worst cases and saved them to the team's Colab Drive folder; those PNG files are not checked into this repository. The categories above are therefore drawn from the recorded per-image metrics rather than from the images themselves, and no visual subcategory such as uneven lighting or touching cracks is claimed. Regenerating the panels for these already-ranked 20 filenames, without recomputing IoU, is the obvious next step for anyone continuing the work.
+
+## Reproducible visual review
+
+Run `python -m experiments.render_failure_cases --dataset-root PATH` from the repository root. The script uses the historical ranking and frozen configuration, produces one panel per case with all returned stages, and does not recompute metrics or tune parameters. The actual visual categories must be recorded by the team after inspecting these panels.

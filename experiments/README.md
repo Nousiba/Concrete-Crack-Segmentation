@@ -27,3 +27,7 @@ Generated files:
 Do not run this script on the held-out test split. The test set remains reserved for
 the final, frozen evaluation. The script does not fabricate results: the CSV files
 are created only after it has processed the actual local dataset.
+
+## Original archived results
+
+The repository's December 4 ZIP contains original per-image CSVs, a restoration comparison, candidate ranking and an experiment log. Extract them with `python experiments/restore_archived_results.py`. These are historical records, not newly run experiments. Preserve unknown authors and seeds as unknown until confirmed by the team.

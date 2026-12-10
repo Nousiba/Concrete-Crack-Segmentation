@@ -1,0 +1,17 @@
+{
+  "pipeline": "C",
+  "max_side": 1024,
+  "use_equalization": true,
+  "use_smoothing": true,
+  "smoothing_kernel": 5,
+  "smoothing_sigma": 1,
+  "use_frequency": true,
+  "frequency_kind": "gaussian_low",
+  "frequency_cutoff": 35,
+  "adaptive_block_size": 31,
+  "adaptive_C": 5,
+  "use_morphology": true,
+  "morph_size": 3,
+  "morph_shape": "ellipse",
+  "min_object_area": 8
+}

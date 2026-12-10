@@ -46,7 +46,7 @@ Two development baselines were evaluated on the same 311-image development split
 | Fixed global threshold, T=127 | 0.378255 | 0.171912 | 0.710584 | 0.517029 |
 | Otsu threshold + 3×3 opening | 0.071449 | 0.138029 | 0.098287 | 0.831647 |
 
-The fixed global threshold is the strongest measured method in the current development results. Otsu followed by opening has high recall but very low precision, consistent with excessive foreground detection. The global-threshold result is a meaningful reference point and must not be omitted simply because the later methods contain more processing stages.
+The fixed global threshold is the stronger of the two measured baselines. The later no-equalization ablation of Pipeline C records a higher development IoU. Otsu followed by opening has high recall but very low precision, consistent with excessive foreground detection. The global-threshold result is a meaningful reference point and must not be omitted simply because the later methods contain more processing stages.
 
 ## 5. Pipeline design
 
@@ -87,9 +87,9 @@ Four Pipeline C ablations remove one stage at a time:
 | Without frequency filtering | 0.041093 |
 | Without morphology | 0.081093 |
 
-The no-equalization ablation indicates that equalization harms that particular Pipeline C configuration. It is not the selected final method. The notebook's candidate-ranking code selects Pipeline B with median kernel 7 as the best candidate among Pipelines A, B and C.
+The no-equalization ablation indicates that equalization harms that particular Pipeline C configuration. It is not the selected final method. The original restricted candidate ranking selected Pipeline B with median kernel 7, but omitted the higher-scoring no-equalization configuration of C. This is a selection limitation; the recorded test evaluation is preserved unchanged.
 
-**Important comparison:** Pipeline B's selected development IoU (0.212346) is still 0.1659 lower than the fixed-threshold baseline (0.378255), a relative reduction of 43.9%. The same gap appears on the held-out test set, where the baseline reaches 0.389072 against 0.194552 for Pipeline B, a relative difference of 50.0%. The candidate-ranking code compares A/B/C candidates but does not include the fixed-threshold baseline in that ranking. Therefore, the accurate conclusion is that B is the best of the three implemented multi-stage pipelines, not the best overall development method.
+**Important comparison:** Pipeline B's selected development IoU (0.212346) is still 0.1659 lower than the fixed-threshold baseline (0.378255), a relative reduction of 43.9%. The same gap appears on the held-out test set, where the baseline reaches 0.389072 against 0.194552 for Pipeline B, a reduction of approximately 50.0% relative to the baseline. The candidate-ranking code compares A/B/C candidates but does not include the fixed-threshold baseline in that ranking. Therefore B is the best candidate only in the original restricted ranking; C without equalization has the highest recorded development IoU.
 
 **Figure 3 — Development comparison.** Bars are mean IoU over 311 images and whiskers one standard deviation; the two grey bars are the baselines and the three blue bars are the pipelines.
 
@@ -187,7 +187,7 @@ The table below reflects the team's assigned work packages.
 
 ## 13. Conclusion
 
-The project implements three modular classical segmentation pipelines, two baselines, parameter sweeps, four ablations, NumPy/library verification and a held-out evaluation for the selected Pipeline B configuration. Pipeline B with median kernel 7 is the strongest of the three multi-stage pipelines in the recorded development candidate ranking. However, the fixed global-threshold baseline is substantially stronger on development data, and the selected pipeline has low precision on the held-out test set. The project should therefore be presented as an honest experimental study with clear limitations, not as a fully solved or safety-certified crack-detection system.
+The project implements three modular classical segmentation pipelines, two baselines, parameter sweeps, four ablations, NumPy/library verification and a held-out evaluation for the selected Pipeline B configuration. Pipeline B with median kernel 7 was selected in the original restricted candidate ranking, which excluded the higher-scoring no-equalization C ablation (0.465223). However, the fixed global-threshold baseline is substantially stronger on development data, and the selected pipeline has low precision on the held-out test set. The project should therefore be presented as an honest experimental study with clear limitations, not as a fully solved or safety-certified crack-detection system.
 
 ## References
 
@@ -196,3 +196,8 @@ The project implements three modular classical segmentation pipelines, two basel
 3. OpenCV documentation, https://docs.opencv.org/.
 4. NumPy documentation, https://numpy.org/doc/.
 5. SciPy documentation, https://docs.scipy.org/doc/scipy/.
+
+
+### Submission maintenance note
+
+AI-assisted review helped identify and correct restoration-filter edge cases, align image loading, add regression tests and improve reproducibility documentation. The team must personally verify and defend these changes and confirm individual authorship. Historical experimental results were not recomputed by this maintenance pass. The PDF and slide deck need synchronization with this revised source before final submission.
