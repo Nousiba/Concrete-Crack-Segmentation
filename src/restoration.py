@@ -24,11 +24,13 @@ def order_filter(image, size=3, mode="median"):
     elif mode == "min":
         output = np.min(flat, axis=-1)
     elif mode == "midpoint":
-        output = (np.max(flat, axis=-1) + np.min(flat, axis=-1)) / 2
+        output = (np.max(flat, axis=-1).astype(np.float64)
+                  + np.min(flat, axis=-1).astype(np.float64)) / 2
     elif mode == "alpha_trimmed":
         sorted_values = np.sort(flat, axis=-1)
-        trim = max(1, size * size // 8)
-        output = np.mean(sorted_values[..., trim:-trim], axis=-1)
+        trim = min(max(1, size * size // 8), (size * size - 1) // 2)
+        kept = sorted_values[..., trim:-trim] if trim else sorted_values
+        output = np.mean(kept, axis=-1)
     else:
         raise ValueError(f"Unsupported order filter: {mode}")
 

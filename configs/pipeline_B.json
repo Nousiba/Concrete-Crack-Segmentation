@@ -1,0 +1,7 @@
+{
+  "pipeline": "B",
+  "max_side": 1024,
+  "smoothing_kernel": 5,
+  "adaptive_block_size": 31,
+  "adaptive_C": 5
+}

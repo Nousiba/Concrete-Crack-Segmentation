@@ -68,7 +68,7 @@ The fixed global-threshold baseline is substantially stronger than the other bas
 | B: contrast stretch + median(5) + adaptive threshold + Sobel union | 0.143058 | 0.069878 | 0.154210 | 0.741270 | 0.040346 |
 | C: contrast stretch + Gaussian smoothing + frequency filtering + adaptive threshold + morphology | 0.084172 | 0.048272 | 0.089434 | 0.642584 | 0.295121 |
 
-A development median-kernel sweep selected Pipeline B with kernel size 7, with mean IoU **0.212346**. This is the best recorded candidate among Pipelines A, B and C, but it is **not** the best overall development method: the fixed-threshold baseline scored 0.378255 on the same split. Pipeline B is 0.1659 lower in absolute mean IoU, a relative reduction of 43.9%. This comparison must remain explicit in the report and presentation.
+A development median-kernel sweep selected Pipeline B with kernel size 7, with mean IoU **0.212346**. This is the best recorded candidate in the original restricted ranking, but not the best recorded development configuration: Pipeline C without equalization scored 0.465223 and the fixed-threshold baseline scored 0.378255. The historical selection is retained rather than changed after test evaluation. Pipeline B is 0.1659 lower in absolute mean IoU, a relative reduction of 43.9%. This comparison must remain explicit in the report and presentation.
 
 ### Recorded held-out test result for Pipeline B, kernel 7 (134 images)
 
@@ -92,7 +92,7 @@ Both baselines were also evaluated once on the same held-out test set, in the sa
 | Otsu + 3×3 opening | 0.051147 | 0.110800 | 0.747642 (491.JPG) | 0.010685 (032.jpg) | 0.060636 | 0.838828 |
 | Pipeline B, kernel 7 | 0.194552 | 0.097079 | 0.505781 (295.jpg) | 0.020183 (032.jpg) | 0.218888 | 0.707136 |
 
-The fixed threshold is roughly double the selected pipeline on the held-out test set (50.0% higher in relative mean IoU). The low precision of Pipeline B indicates many false-positive crack pixels; neither result may be described as production-ready crack detection.
+The fixed threshold is approximately twice the selected pipeline on the held-out test set (approximately 100% higher relative to B; B is approximately 50% lower relative to the baseline). The low precision of Pipeline B indicates many false-positive crack pixels; neither result may be described as production-ready crack detection.
 
 ## Pipeline definitions
 
@@ -214,7 +214,7 @@ The dataset root must contain `rgb/` and `BW/`. The evaluation command writes pe
 
 ## Submission state
 
-The repository is tagged `v1.0`. It has an organized `notebooks/` folder, a focused development-only noise experiment notebook, ten NumPy reference operations with automated checks, a saved top-20 failure table, the final report PDF and the 15-slide deck under `report/`, and a command-line demo guide. The unit test suite passes with `python -m unittest discover -s tests -v`.
+The existing `v1.0` tag must be checked and moved to the approved final submission commit by the repository maintainer. It has an organized `notebooks/` folder, a focused development-only noise experiment notebook, ten NumPy reference operations with automated checks, a saved top-20 failure table, the final report PDF and the 15-slide deck under `report/`, and a command-line demo guide. The unit test suite passes with `python -m unittest discover -s tests -v`.
 
 The noise-robustness and restoration results in the deck and report come from the corresponding cells of `notebooks/02_results.ipynb`, whose saved outputs are committed. `notebooks/03_noise_robustness.ipynb` regenerates the same runs as four per-run CSVs in `experiments/` for anyone who wants the raw numbers alongside the tables.
 
@@ -233,3 +233,19 @@ Gaussian and salt-and-pepper noise at three levels and three fixed seeds. It als
 compares mean, Gaussian and median restoration filters using MSE and PSNR.
 See [experiments/README.md](experiments/README.md) for details. The runner rejects
 the held-out test manifest; do not use test data for tuning.
+
+## Submission review and archived evidence
+
+Recover the original archived CSV and JSON results without running new experiments:
+
+```bash
+python experiments/restore_archived_results.py
+```
+
+With the original dataset available, generate visual panels for the previously ranked failures without choosing new parameters:
+
+```bash
+python -m experiments.render_failure_cases --dataset-root path/to/CrackDataset/CrackDataset
+```
+
+The review checklist in [report/submission_review.md](report/submission_review.md) records unresolved evidence and documentation tasks. AI-assisted maintenance changes must be reviewed and understood by the team, and must not be represented as independently authored student experiments.
