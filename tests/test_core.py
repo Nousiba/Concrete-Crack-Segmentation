@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from src.data import add_gaussian_noise, add_salt_pepper_noise
+from src.data import add_gaussian_noise, add_salt_pepper_noise, prepare_rgb
 from src.frequency import frequency_filter
 from src.metrics import iou_score, precision_recall, crack_measurement
 from src.pipeline import run_pipeline
@@ -58,6 +58,12 @@ class CoreTests(unittest.TestCase):
     def test_order_filter_rejects_even_window(self):
         with self.assertRaises(ValueError):
             order_filter(self.image, size=4)
+
+    def test_rgb_preparation_limits_longest_side(self):
+        rgb = np.zeros((600, 1200, 3), dtype=np.uint8)
+        resized, gray = prepare_rgb(rgb)
+        self.assertEqual(resized.shape, (512, 1024, 3))
+        self.assertEqual(gray.shape, (512, 1024))
 
     def test_midpoint_does_not_overflow_uint8(self):
         image = np.full((3, 3), 200, dtype=np.uint8)
