@@ -49,8 +49,10 @@ Precision and recall are reported as supporting metrics. MSE and PSNR are used f
 
 | Baseline | Mean IoU | Std. IoU | Mean precision | Mean recall |
 |---|---:|---:|---:|---:|
-| Fixed global threshold (T=127) | **0.447207** | 0.181969 | 0.727091 | 0.602065 |
-| Otsu + 3×3 opening | 0.062788 | 0.135047 | 0.082468 | 0.872768 |
+| Fixed global threshold (T=127) | **0.378255** | 0.171912 | 0.710584 | 0.517029 |
+| Otsu + 3×3 opening | 0.071449 | 0.138029 | 0.098287 | 0.831647 |
+
+This table records only what the development run measured: mean IoU, sample standard deviation, mean precision and mean recall. Best and worst image and mean time per image were not recorded for the development baselines in this run, so those columns are absent rather than left blank.
 
 The fixed global-threshold baseline is substantially stronger than the other baseline and all three initial pipelines on this development split.
 
@@ -62,7 +64,7 @@ The fixed global-threshold baseline is substantially stronger than the other bas
 | B: contrast stretch + median(5) + adaptive threshold + Sobel union | 0.143058 | 0.069878 | 0.154210 | 0.741270 | 0.040346 |
 | C: contrast stretch + Gaussian smoothing + frequency filtering + adaptive threshold + morphology | 0.084172 | 0.048272 | 0.089434 | 0.642584 | 0.295121 |
 
-A development median-kernel sweep selected Pipeline B with kernel size 7, with mean IoU **0.212346**. This is the best recorded candidate among Pipelines A, B and C, but it is **not** the best overall development method: the fixed-threshold baseline scored 0.447207. Pipeline B is about 52.5% lower in mean IoU than that baseline. This comparison must remain explicit in the report and presentation.
+A development median-kernel sweep selected Pipeline B with kernel size 7, with mean IoU **0.212346**. This is the best recorded candidate among Pipelines A, B and C, but it is **not** the best overall development method: the fixed-threshold baseline scored 0.378255 on the same split. Pipeline B is 0.1659 lower in absolute mean IoU, a relative reduction of 43.9%. This comparison must remain explicit in the report and presentation.
 
 ### Recorded held-out test result for Pipeline B, kernel 7 (134 images)
 
@@ -76,7 +78,17 @@ A development median-kernel sweep selected Pipeline B with kernel size 7, with m
 | Mean recall | 0.707136 |
 | Mean processing time/image | 0.065874 s |
 
-This test result belongs to Pipeline B with median kernel 7. No held-out test result for the fixed-threshold baseline is claimed in this repository. The low precision indicates many false-positive crack pixels; the result must not be described as production-ready crack detection.
+### Held-out test results for the two baselines (134 images)
+
+Both baselines were also evaluated once on the same held-out test set, in the same run, after the development selection was frozen:
+
+| Method | Mean IoU | Std. IoU | Best IoU | Worst IoU | Mean precision | Mean recall |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed global threshold (T=127) | **0.389072** | 0.145499 | 0.724961 (218.jpg) | 0.026009 (125.jpg) | 0.757766 | 0.497414 |
+| Otsu + 3×3 opening | 0.051147 | 0.110800 | 0.747642 (491.JPG) | 0.010685 (032.jpg) | 0.060636 | 0.838828 |
+| Pipeline B, kernel 7 | 0.194552 | 0.097079 | 0.505781 (295.jpg) | 0.020183 (032.jpg) | 0.218888 | 0.707136 |
+
+The fixed threshold is roughly double the selected pipeline on the held-out test set (50.0% higher in relative mean IoU). The low precision of Pipeline B indicates many false-positive crack pixels; neither result may be described as production-ready crack detection.
 
 ## Pipeline definitions
 
@@ -115,6 +127,7 @@ All three pipelines are implemented in `src/pipeline.py`. The selected configura
 │   ├── enhancement.py
 │   ├── evaluate.py
 │   ├── evaluate_cli.py
+│   ├── experiment_cli.py
 │   ├── frequency.py
 │   ├── metrics.py
 │   ├── numpy_ops.py
@@ -122,6 +135,8 @@ All three pipelines are implemented in `src/pipeline.py`. The selected configura
 │   ├── pipeline.py
 │   ├── profiling.py
 │   ├── restoration.py
+│   ├── run_numpy_verification.py
+│   ├── run_pipeline.py
 │   └── segmentation.py
 ├── tests/test_core.py
 └── report/
@@ -192,7 +207,7 @@ The dataset root must contain `rgb/` and `BW/`. The evaluation command writes pe
 - Keep the split CSV files unchanged.
 - Use the pinned package versions in `requirements.txt`.
 - Use the Phase 3 notebook for development sweeps, ablations, failure-case inspection and controlled-noise experiments.
-- The two NumPy implementations are checked against OpenCV and have hand-worked examples in `experiments/`.
+- Ten NumPy implementations, two per work package and one per member, live in `src/numpy_ops.py` and are checked against the library equivalent on real image 011.jpg by `src/run_numpy_verification.py`: eight match exactly and two agree within floating-point round-off. The hand-worked examples are in `experiments/`.
 - The notebook's final-pipeline noise-robustness cell must be run in Colab to generate its per-run and summary CSV files. Those measurements are not claimed until the generated files are saved.
 - Save the per-image test CSV and actual failure-case figures generated by the notebook before exporting the report.
 
