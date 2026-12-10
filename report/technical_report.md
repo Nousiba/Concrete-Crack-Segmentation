@@ -148,7 +148,7 @@ Run unit tests with:
 python -m unittest discover -s tests -v
 ```
 
-The notebook is used for development sweeps, ablations, failure inspection and noise experiments. Its final-pipeline noise-robustness cell must be executed in the Colab environment with the dataset available; the per-run and summary CSV files must then be added to the repository. The final report should state the Python and package versions and runtime environment used.
+The reviewed notebook contains saved development sweeps, ablations, failure inspection, noise-robustness results and restoration comparisons. Export the generated per-run and summary CSV files and figures from Colab and add them to the repository. The final report should state the Python and package versions and runtime environment used.
 
 ## 11. Limitations, ethical considerations and future work
 
