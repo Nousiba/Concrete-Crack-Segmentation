@@ -92,7 +92,7 @@ def numpy_gaussian_filter_reflect(image, size=3, sigma=1.0):
     vertical_windows = np.lib.stride_tricks.sliding_window_view(
         vertical, size, axis=0
     )
-    result = np.einsum("ijk,k->jk", vertical_windows, kernel)
+    result = np.einsum("ijk,k->ij", vertical_windows, kernel)
     return np.rint(result).clip(0, 255).astype(np.uint8)
 
 
