@@ -100,10 +100,8 @@ The no-equalization ablation is the strongest development configuration shown: i
 
 ## 7. Final selection and held-out test result
 
-The recorded selection was made from development experiments only: Pipeline B with median-filter kernel 7, development mean IoU 0.212346. The held-out test set contains 134 images. The recorded evaluation is:
+The recorded test-evaluated candidate was Pipeline B with median-filter kernel 7 (development mean IoU 0.212346), selected from the initial comparison of the three unmodified pipelines and the median-kernel sweep. The later ablation table shows that Pipeline C without equalization achieved a higher development score, but this configuration was not evaluated on the held-out test split. The saved final evaluation covers 134 test images and reports:
 
-| Metric | Result |
-|---|---:|
 | Method | Mean IoU | Std. IoU | Mean precision | Mean recall |
 |---|---:|---:|---:|---:|
 | Fixed threshold 127 | 0.389072 | 0.145499 | 0.757766 | 0.497414 |
@@ -126,7 +124,7 @@ A possible next experiment is to evaluate a stricter edge-union rule or require 
 
 ## 9. NumPy verification and hand-worked examples
 
-The Phase 3 evidence includes a 3×3 mean-filter example and a global-threshold example. Both NumPy outputs matched their OpenCV references exactly in the recorded checks (maximum absolute difference 0). The worked calculations are in `experiments/hand_worked_examples_phase3.md`; the verification table is `experiments/numpy_verification_phase3.csv`.
+The recorded Phase 3 evidence includes a 3×3 mean-filter example and a global-threshold example. Both NumPy outputs matched their OpenCV references exactly in the recorded checks (maximum absolute difference 0). The worked calculations are in `experiments/hand_worked_examples_phase3.md`; the verification table is `experiments/numpy_verification_phase3.csv`. These two examples alone do not establish the specification's per-member NumPy implementation quota; include and verify every required team-owned implementation and its hand-worked example before submission.
 
 The mean-filter center pixel is 50. With reflected border handling, the top-left neighbourhood has a mean of 210/9 = 23.33, rounded to 23. The threshold example uses T=5 and assigns 1 to pixels strictly below T and 0 otherwise.
 
