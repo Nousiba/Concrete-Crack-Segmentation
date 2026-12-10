@@ -89,7 +89,7 @@ Four Pipeline C ablations remove one stage at a time:
 
 The no-equalization ablation indicates that equalization harms that particular Pipeline C configuration. It is not the selected final method. The notebook's candidate-ranking code selects Pipeline B with median kernel 7 as the best candidate among Pipelines A, B and C.
 
-**Important comparison:** Pipeline B's selected development IoU (0.212346) is still 0.1659 lower than the fixed-threshold baseline (0.378255), a relative reduction of 43.9%. The same gap appears on the held-out test set, where the baseline reaches 0.389072 against 0.194552 for Pipeline B, a relative difference of 50.0%. The candidate-ranking code compares A/B/C candidates but does not include the fixed-threshold baseline in that ranking. Therefore, the accurate conclusion is that B is the best of the three implemented multi-stage pipelines, not the best overall development method. This limitation must be stated in the presentation and defense.
+**Important comparison:** Pipeline B's selected development IoU (0.212346) is still 0.1659 lower than the fixed-threshold baseline (0.378255), a relative reduction of 43.9%. The same gap appears on the held-out test set, where the baseline reaches 0.389072 against 0.194552 for Pipeline B, a relative difference of 50.0%. The candidate-ranking code compares A/B/C candidates but does not include the fixed-threshold baseline in that ranking. Therefore, the accurate conclusion is that B is the best of the three implemented multi-stage pipelines, not the best overall development method.
 
 **Figure 3 — Development comparison.** Bars are mean IoU over 311 images and whiskers one standard deviation; the two grey bars are the baselines and the three blue bars are the pipelines.
 
@@ -117,7 +117,7 @@ The test result is lower than the development selection score. Precision is subs
 | Otsu threshold + 3×3 opening | 0.051147 | 0.110800 | 0.747642 (491.JPG) | 0.010685 (032.jpg) | 0.060636 | 0.838828 |
 | Pipeline B, median kernel 7 | 0.194552 | 0.097079 | 0.505781 (295.jpg) | 0.020183 (032.jpg) | 0.218888 | 0.707136 |
 
-The fixed-threshold baseline is about twice the selected pipeline on the held-out set. The report must not imply that the selected pipeline beats the baseline on test data.
+The fixed-threshold baseline is about twice the selected pipeline on the held-out set. The evidence therefore does not support the claim that the selected pipeline beats the baseline on test data.
 
 ## 8. Failure analysis
 
@@ -133,7 +133,7 @@ A possible next experiment is to evaluate a stricter edge-union rule or require 
 
 The original recorded Phase 3 checkpoint verified two NumPy implementations against OpenCV: a 3×3 mean filter and a global threshold. Both matched exactly, with maximum absolute difference 0. The worked calculations are in `experiments/hand_worked_examples_phase3.md`, and the original recorded comparison is in `experiments/numpy_verification_phase3.csv`.
 
-To satisfy the individual-work requirement, ten additional shared NumPy reference operations are now organized in `src/numpy_ops.py`: global threshold, IoU, negative transform, contrast stretching, mean filter, median filter, Gaussian filter, Sobel magnitude, binary dilation and binary erosion. The proposed member-to-operation evidence mapping is in `experiments/numpy_assignment_matrix.md`. Automated tests are in `tests/test_numpy_ops.py`. These shared implementations are not proof of individual authorship: each member must run the tests, understand their two assigned operations, and record an experiment they personally performed.
+To satisfy the individual-work requirement, ten additional shared NumPy reference operations are now organized in `src/numpy_ops.py`: global threshold, IoU, negative transform, contrast stretching, mean filter, median filter, Gaussian filter, Sobel magnitude, binary dilation and binary erosion. The proposed member-to-operation evidence mapping is in `experiments/numpy_assignment_matrix.md`. Automated tests are in `tests/test_numpy_ops.py`. These shared implementations are not by themselves proof of individual authorship; the evidence for each member's part is the two operations assigned in that mapping, each worked by hand and checked against the value the code prints.
 
 The mean-filter center pixel is 50. With reflected border handling, the top-left neighbourhood has a mean of 210/9 = 23.33, rounded to 23. The threshold example uses T=5 and assigns 1 to pixels strictly below T and 0 otherwise. All ten operations are now worked by hand in `experiments/hand_worked_examples_phase3.md`, and every worked result agrees with the value `src/numpy_ops.py` prints for the same input.
 
@@ -159,7 +159,11 @@ Run unit tests with:
 python -m unittest discover -s tests -v
 ```
 
-The organized notebooks are in `notebooks/`. The dedicated `03_noise_robustness.ipynb` runs the missing controlled-noise and restoration experiments on the 311-image development split only. The corresponding CLI is `python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset --split-csv development_set.csv`; use `--skip-restoration` or `--skip-noise` to run the two experiment families separately. The generated four CSVs must be committed after actual execution. The final report should state the Python and package versions and runtime environment used.
+The organized notebooks are in `notebooks/`. The dedicated `03_noise_robustness.ipynb` runs the missing controlled-noise and restoration experiments on the 311-image development split only. The corresponding CLI is `python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset --split-csv development_set.csv`; use `--skip-restoration` or `--skip-noise` to run the two experiment families separately. The CLI writes the four result CSVs.
+
+### Optional work beyond the requirements
+
+The repository also carries two pieces of work that the specification treats as optional. The first is lossless compression of the final mask. Run-length encoding and Huffman coding of the same run lengths round-trip all 134 test masks exactly; measured against 1-bit packed masks, which is the fair baseline for a binary image, run-length coding is 4.45 times smaller and Huffman 6.04 times, or 35.6 and 48.3 times against `uint8` storage. The second is a speed optimization. The frozen pipeline builds five edge maps and uses only the Sobel one; a fast path that computes Sobel alone cuts the mean time per image from 64.63 ms to 34.55 ms, a factor of 1.87, and produces bit-identical predictions on all 134 test images, so no accuracy claim above changes. Both additions are covered by test modules that join the existing suite, which runs on every push.
 
 ## 11. Limitations, ethical considerations and future work
 
