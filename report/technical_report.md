@@ -139,6 +139,8 @@ The modular implementation is in `src/`, with pinned dependencies in `requiremen
 python -m src.run_pipeline path/to/concrete_image.jpg --output prediction.png
 ```
 
+The CLI reports crack-pixel count, crack-area percentage, and per-stage processing times. Stage timing is implemented in `src/profiling.py`; tests confirm that profiled predictions match the standard pipeline.
+
 Reproduce the saved split evaluation with:
 
 ```bash
