@@ -11,6 +11,10 @@ This project segments crack pixels in real concrete-surface photographs using cl
 
 The task is challenging because concrete texture, illumination changes, low contrast, noise, thin cracks and discontinuous crack structures can cause false detections or missed pixels.
 
+## Live demo
+
+A deployed public demo runs the frozen final pipeline on any uploaded concrete photograph: [concrete-crack-segmentation-cfonrfy9zvjmbnncc4aofq.streamlit.app](https://concrete-crack-segmentation-cfonrfy9zvjmbnncc4aofq.streamlit.app). The app entry point is `streamlit_app.py`; the deployment installs `requirements.txt` and the system packages in `packages.txt` (`libgl1`, `libglib2.0-0`, needed by OpenCV).
+
 ## Team and assigned work packages
 
 | Member | Assigned work package |
