@@ -9,7 +9,7 @@
 
 ## Abstract
 
-This project investigates pixel-level crack segmentation in real concrete photographs using classical digital image processing. The system produces binary crack masks and estimates the fraction of image pixels classified as cracks. The dataset contains 445 matched image/mask pairs, split into 311 development images and 134 held-out test images. Three processing pipelines, two baselines, parameter sweeps and four ablations were implemented. Among the three end-to-end pipelines, Pipeline B with a median-filter kernel of 7 was selected using development IoU (0.212346) and evaluated on the held-out test set, obtaining mean IoU 0.194552 (sample standard deviation 0.097079). Test precision was 0.218888 and recall was 0.707136, showing that the selected pipeline detects many crack pixels but also produces many false positives. Importantly, the fixed global-threshold baseline scored 0.447207 on development data, substantially outperforming the selected multi-stage pipeline. This result is retained as a central limitation rather than hidden.
+This project investigates pixel-level crack segmentation in real concrete photographs using classical digital image processing. The system produces binary crack masks and estimates the fraction of image pixels classified as cracks. The dataset contains 445 matched image/mask pairs, split into 311 development images and 134 held-out test images. Three processing pipelines, two baselines, parameter sweeps and four ablations were implemented. Among the three unmodified end-to-end pipelines, Pipeline B with a median-filter kernel of 7 was the recorded candidate selected using development data (mean IoU 0.212346). Its saved final evaluation reported test mean IoU 0.194552 (sample standard deviation 0.097079), precision 0.218888 and recall 0.707136. The reviewed notebook also shows a fixed-threshold baseline of 0.378255 on development data and a Pipeline C ablation without histogram equalization of 0.465223. The latter is the strongest development result shown, but it has no held-out test result. Pipeline B is therefore the recorded test-evaluated candidate, not the best overall development configuration. This result is retained as a central limitation rather than hidden.
 
 ## 1. Introduction and problem statement
 
@@ -45,10 +45,10 @@ Two development baselines were evaluated on the same 311-image development split
 
 | Baseline | Mean IoU | Std. IoU | Mean precision | Mean recall |
 |---|---:|---:|---:|---:|
-| Fixed global threshold, T=127 | 0.447207 | 0.181969 | 0.727091 | 0.602065 |
-| Otsu threshold + 3×3 opening | 0.062788 | 0.135047 | 0.082468 | 0.872768 |
+| Fixed global threshold, T=127 | 0.378255 | 0.171912 | 0.710584 | 0.517029 |
+| Otsu threshold + 3×3 opening | 0.071449 | 0.138029 | 0.098287 | 0.831647 |
 
-The fixed global threshold is the strongest measured method in the current development results. Otsu followed by opening has high recall but very low precision, consistent with excessive foreground detection. The global-threshold result is a meaningful reference point and must not be omitted simply because the later methods contain more processing stages.
+The fixed global threshold is the strongest of the two baselines and outperforms all three unmodified end-to-end pipelines. Otsu followed by opening has higher recall but very low precision, consistent with excessive foreground detection. The ablation results below reveal an even stronger development configuration, Pipeline C without histogram equalization.
 
 ## 5. Pipeline design
 
@@ -74,24 +74,25 @@ The initial end-to-end development comparison across 311 images is:
 
 | Pipeline | Mean IoU | Std. IoU | Precision | Recall | Mean time (s/image) |
 |---|---:|---:|---:|---:|---:|
-| A | 0.069071 | 0.138494 | 0.093543 | 0.847516 | 0.002423 |
-| B, median kernel 5 | 0.143058 | 0.069878 | 0.154210 | 0.741270 | 0.040346 |
-| C, cutoff 35 | 0.084172 | 0.048272 | 0.089434 | 0.642584 | 0.295121 |
+| A | 0.069071 | 0.138494 | 0.093543 | 0.847516 | Not recorded in this comparison |
+| B, median kernel 7 | 0.212346 | 0.101684 | 0.241186 | 0.704336 | Not recorded in this comparison |
+| C, cutoff 35 | 0.084172 | 0.048272 | 0.089434 | 0.642584 | Not recorded in this comparison |
 
-The notebook includes one-factor-at-a-time sweeps for median kernel sizes 3, 5 and 7; frequency cutoffs 20, 35 and 50; global, Otsu and adaptive threshold methods; and morphology sizes 3, 5 and 7 with rectangular and elliptical structuring elements.
+The reviewed results notebook includes a median-kernel sweep for Pipeline B (3, 5 and 7) and a frequency-cutoff sweep for Pipeline C (15, 35 and 60). Do not claim additional threshold or morphology sweeps from this notebook unless separate team-owned experiment logs are attached as evidence.
 
 Four Pipeline C ablations remove one stage at a time:
 
 | Ablation | Mean development IoU |
 |---|---:|
-| Without histogram equalization | 0.465223 |
-| Without smoothing | 0.081230 |
-| Without frequency filtering | 0.041093 |
-| Without morphology | 0.081093 |
+| C full configuration | 0.084172 |
+| C without histogram equalization | 0.465223 |
+| C without smoothing | 0.081230 |
+| C without frequency filtering | 0.041093 |
+| C without morphology | 0.081093 |
 
-The no-equalization ablation indicates that equalization harms that particular Pipeline C configuration. It is not the selected final method. The notebook's candidate-ranking code selects Pipeline B with median kernel 7 as the best candidate among Pipelines A, B and C.
+The no-equalization ablation is the strongest development configuration shown: its mean IoU (0.465223) is higher than the fixed-threshold baseline (0.378255) and Pipeline B (0.212346). It was not the configuration frozen for the saved test evaluation. Pipeline B remains the recorded test-evaluated candidate because its test evaluation has already been completed; do not run the test set again for the no-equalization ablation. The initial selection was incomplete because the ablation evidence exposes a stronger development configuration.
 
-**Important comparison:** Pipeline B's selected development IoU (0.212346) is still 0.234861 lower than the fixed-threshold baseline (0.447207), a relative reduction of approximately 52.5%. The candidate-ranking code compares A/B/C candidates but does not include the fixed-threshold baseline in that ranking. Therefore, the accurate conclusion is that B is the best of the three implemented multi-stage pipelines, not the best overall development method. This limitation must be stated in the presentation and defense.
+**Important comparison:** Pipeline B's development IoU (0.212346) is 0.165909 lower than the fixed-threshold baseline (0.378255). The C-without-equalization ablation (0.465223) is 0.086968 higher than the fixed-threshold baseline. Therefore, B is only the recorded test-evaluated candidate and the best of the three unmodified pipeline candidates; it is not the best overall development configuration. This limitation must be stated in the presentation and defense.
 
 **Figure 3 — Development comparison.** Insert a bar chart showing both baselines and Pipelines A/B/C, with the metric and split clearly labelled.
 
@@ -103,15 +104,15 @@ The recorded selection was made from development experiments only: Pipeline B wi
 
 | Metric | Result |
 |---|---:|
-| Mean IoU | 0.194552 |
-| Sample standard deviation of IoU | 0.097079 |
-| Best IoU | 0.505781 — 295.jpg |
-| Worst IoU | 0.020183 — 032.jpg |
-| Mean precision | 0.218888 |
-| Mean recall | 0.707136 |
-| Mean time per image | 0.065874 s |
+| Method | Mean IoU | Std. IoU | Mean precision | Mean recall |
+|---|---:|---:|---:|---:|
+| Fixed threshold 127 | 0.389072 | 0.145499 | 0.757766 | 0.497414 |
+| Otsu + opening | 0.051147 | 0.110800 | 0.060636 | 0.838828 |
+| Pipeline B, kernel 7 | 0.194552 | 0.097079 | 0.218888 | 0.707136 |
 
-The test result is lower than the development selection score. Precision is substantially lower than recall, indicating that many non-crack pixels are classified as foreground. No held-out test result for the fixed-threshold baseline is currently claimed. The report must not imply that the selected pipeline beats the baseline on test data.
+For Pipeline B, the best image was 295.jpg (IoU 0.505781), the worst was 032.jpg (IoU 0.020183), and the mean recorded processing time was 0.065874 seconds per image.
+
+The saved notebook outputs contain one final evaluation pass that reports all three fixed methods above. These test metrics are descriptive only and were not used to tune parameters. They show that the fixed threshold baseline also outperformed Pipeline B on this split. Do not rerun the test evaluation or use these values to change the configuration. Pipeline C without equalization has no test result.
 
 ## 8. Failure analysis
 
