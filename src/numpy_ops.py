@@ -61,7 +61,14 @@ def numpy_mean_filter_reflect(image, size=3):
 
 def numpy_median_filter_reflect(image, size=3):
     """Median filter with symmetric reflected borders."""
-    windows = _reflect_windows(image, size)
+    values = np.asarray(image, dtype=np.float64)
+    if values.ndim != 2 or size < 1 or size % 2 == 0:
+        raise ValueError("Expected a 2-D image and a positive odd window size")
+    pad = size // 2
+    padded = np.pad(values, ((pad, pad), (pad, pad)), mode="edge")
+    windows = np.lib.stride_tricks.sliding_window_view(
+        padded, (size, size)
+    )
     return np.median(windows, axis=(-2, -1)).clip(0, 255).astype(np.uint8)
 
 
