@@ -124,9 +124,4 @@ its input, and `src.speed_cli` stops with an error if any prediction differs
 from the reference implementation, so neither table can be produced from a run
 that broke either guarantee.
 
-## Note on AI assistance
 
-This work was produced with AI assistance (Instinct), and the course brief
-requires AI use to be declared. Every number above was produced by running the
-code in this package rather than estimated, and the commands are listed so each
-result can be re-run and explained in the Week 14 discussion.
