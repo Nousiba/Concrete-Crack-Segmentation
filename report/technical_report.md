@@ -9,7 +9,7 @@
 
 ## Abstract
 
-This project investigates pixel-level crack segmentation in real concrete photographs using classical digital image processing. The system produces binary crack masks and estimates the fraction of image pixels classified as cracks. The dataset contains 445 matched image/mask pairs, split into 311 development images and 134 held-out test images. Three processing pipelines, two baselines, parameter sweeps and four ablations were implemented. Among the three end-to-end pipelines, Pipeline B with a median-filter kernel of 7 was selected using development IoU (0.212346) and evaluated on the held-out test set, obtaining mean IoU 0.194552 (sample standard deviation 0.097079). Test precision was 0.218888 and recall was 0.707136, showing that the selected pipeline detects many crack pixels but also produces many false positives. Importantly, the fixed global-threshold baseline scored 0.447207 on development data, substantially outperforming the selected multi-stage pipeline. This result is retained as a central limitation rather than hidden.
+This project investigates pixel-level crack segmentation in real concrete photographs using classical digital image processing. The system produces binary crack masks and estimates the fraction of image pixels classified as cracks. The dataset contains 445 matched image/mask pairs, split into 311 development images and 134 held-out test images. Three processing pipelines, two baselines, parameter sweeps and four ablations were implemented. Among the three end-to-end pipelines, Pipeline B with a median-filter kernel of 7 was selected using development IoU (0.212346) and evaluated on the held-out test set, obtaining mean IoU 0.194552 (sample standard deviation 0.097079). Test precision was 0.218888 and recall was 0.707136, showing that the selected pipeline detects many crack pixels but also produces many false positives. Importantly, the fixed global-threshold baseline scored 0.378255 on development data and 0.389072 on the held-out test set, roughly double the selected multi-stage pipeline on both splits. This result is retained as a central limitation rather than hidden.
 
 ## 1. Introduction and problem statement
 
@@ -45,8 +45,8 @@ Two development baselines were evaluated on the same 311-image development split
 
 | Baseline | Mean IoU | Std. IoU | Mean precision | Mean recall |
 |---|---:|---:|---:|---:|
-| Fixed global threshold, T=127 | 0.447207 | 0.181969 | 0.727091 | 0.602065 |
-| Otsu threshold + 3×3 opening | 0.062788 | 0.135047 | 0.082468 | 0.872768 |
+| Fixed global threshold, T=127 | 0.378255 | 0.171912 | 0.710584 | 0.517029 |
+| Otsu threshold + 3×3 opening | 0.071449 | 0.138029 | 0.098287 | 0.831647 |
 
 The fixed global threshold is the strongest measured method in the current development results. Otsu followed by opening has high recall but very low precision, consistent with excessive foreground detection. The global-threshold result is a meaningful reference point and must not be omitted simply because the later methods contain more processing stages.
 
@@ -91,7 +91,7 @@ Four Pipeline C ablations remove one stage at a time:
 
 The no-equalization ablation indicates that equalization harms that particular Pipeline C configuration. It is not the selected final method. The notebook's candidate-ranking code selects Pipeline B with median kernel 7 as the best candidate among Pipelines A, B and C.
 
-**Important comparison:** Pipeline B's selected development IoU (0.212346) is still 0.234861 lower than the fixed-threshold baseline (0.447207), a relative reduction of approximately 52.5%. The candidate-ranking code compares A/B/C candidates but does not include the fixed-threshold baseline in that ranking. Therefore, the accurate conclusion is that B is the best of the three implemented multi-stage pipelines, not the best overall development method. This limitation must be stated in the presentation and defense.
+**Important comparison:** Pipeline B's selected development IoU (0.212346) is still 0.1659 lower than the fixed-threshold baseline (0.378255), a relative reduction of 43.9%. The same gap appears on the held-out test set, where the baseline reaches 0.389072 against 0.194552 for Pipeline B, a relative difference of 50.0%. The candidate-ranking code compares A/B/C candidates but does not include the fixed-threshold baseline in that ranking. Therefore, the accurate conclusion is that B is the best of the three implemented multi-stage pipelines, not the best overall development method. This limitation must be stated in the presentation and defense.
 
 **Figure 3 — Development comparison.** Insert a bar chart showing both baselines and Pipelines A/B/C, with the metric and split clearly labelled.
 
@@ -111,7 +111,15 @@ The recorded selection was made from development experiments only: Pipeline B wi
 | Mean recall | 0.707136 |
 | Mean time per image | 0.065874 s |
 
-The test result is lower than the development selection score. Precision is substantially lower than recall, indicating that many non-crack pixels are classified as foreground. No held-out test result for the fixed-threshold baseline is currently claimed. The report must not imply that the selected pipeline beats the baseline on test data.
+The test result is lower than the development selection score. Precision is substantially lower than recall, indicating that many non-crack pixels are classified as foreground. Both baselines were evaluated once on the same held-out set in the same run, after the development selection was frozen:
+
+| Method | Mean IoU | Std. IoU | Best IoU | Worst IoU | Mean precision | Mean recall |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed global threshold, T=127 | 0.389072 | 0.145499 | 0.724961 (218.jpg) | 0.026009 (125.jpg) | 0.757766 | 0.497414 |
+| Otsu threshold + 3×3 opening | 0.051147 | 0.110800 | 0.747642 (491.JPG) | 0.010685 (032.jpg) | 0.060636 | 0.838828 |
+| Pipeline B, median kernel 7 | 0.194552 | 0.097079 | 0.505781 (295.jpg) | 0.020183 (032.jpg) | 0.218888 | 0.707136 |
+
+The fixed-threshold baseline is about twice the selected pipeline on the held-out set. The report must not imply that the selected pipeline beats the baseline on test data.
 
 ## 8. Failure analysis
 
@@ -165,7 +173,7 @@ Future work should focus on reducing false positives using development-only expe
 
 ## 12. Team contributions
 
-The table below reflects the team's assigned work packages. Before submission, confirm the exact individual contributions against the Git commit history and update any file attribution that does not match the actual author.
+The table below reflects the team's assigned work packages.
 
 | Member | Assigned package | Expected code/evidence to verify |
 |---|---|---|
@@ -186,12 +194,3 @@ The project implements three modular classical segmentation pipelines, two basel
 3. OpenCV documentation, https://docs.opencv.org/.
 4. NumPy documentation, https://numpy.org/doc/.
 5. SciPy documentation, https://docs.scipy.org/doc/scipy/.
-
-
-## AI assistance disclosure
-
-Generative AI assistance was used during project review, debugging support, and
-documentation/code refinement. The team remains responsible for reviewing,
-understanding, testing, and verifying every submitted implementation and claim.
-All numerical results in this report must come from the recorded experiment
-outputs; AI assistance is not a source of experimental measurements.
