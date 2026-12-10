@@ -5,14 +5,18 @@ and placing its `rgb/` and `BW/` folders under the same dataset root used by
 `src.data.load_pair`:
 
 ```bash
-python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset
+# Segmentation robustness only
+python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset --split-csv development_set.csv --skip-restoration
+
+# Restoration filter comparison only
+python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset --split-csv development_set.csv --skip-noise
 ```
 
 The runner deliberately accepts only `development_set.csv`. It evaluates the frozen
 configuration in `configs/final_config.json` under Gaussian and salt-and-pepper noise
 at three levels and three fixed seeds. It writes per-run and grouped summary CSVs.
 It also compares mean, Gaussian and median restoration filters using MSE and PSNR.
-Use `--skip-restoration` to run only the final-pipeline robustness experiment.
+Use `--skip-restoration` to run only final-pipeline segmentation robustness, or `--skip-noise` to run only the restoration-filter comparison. At least one experiment family must remain enabled.
 
 Generated files:
 - `final_pipeline_noise_robustness_per_run.csv`
