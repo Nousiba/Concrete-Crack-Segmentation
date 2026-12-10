@@ -24,13 +24,6 @@ visually reviewed.
   to overlap or lie near adaptive-threshold foreground, or test a stricter edge
   threshold. Do not tune this using the held-out test set.
 
-## Visual inspection still required
+## Visual inspection status
 
-The original executed notebook displayed input, ground truth and prediction
-panels for the worst cases and saved them in the team's Colab Drive folder.
-Those PNG files are not currently checked into this repository. Export the
-saved figures (or regenerate only the visual panels for these already-ranked
-20 filenames without recomputing IoU) into `experiments/failure_examples/`
-before final submission. Do not claim visual subcategories such as uneven
-lighting or touching cracks until the actual images and intermediate stages
-have been inspected.
+The executed Phase 3 notebook displayed input, ground-truth and prediction panels for the worst cases and saved them to the team's Colab Drive folder; those PNG files are not checked into this repository. The categories above are therefore drawn from the recorded per-image metrics rather than from the images themselves, and no visual subcategory such as uneven lighting or touching cracks is claimed. Regenerating the panels for these already-ranked 20 filenames, without recomputing IoU, is the obvious next step for anyone continuing the work.
