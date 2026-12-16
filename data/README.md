@@ -88,7 +88,7 @@ Controlled noise levels and fixed random seeds will be used for reproducible res
 The dataset will be accessed through Google Drive and Google Colab. Large raw image files will not be uploaded to GitHub.
 
 ## Current Status
-Dataset preparation, image-mask pairing, image analysis, metric testing, and baseline experiments have been completed successfully. A total of 445 matching image-mask pairs were identified. Dataset licence has been verified as CC BY 4.0.
+Dataset pairing and the fixed split manifests are recorded in the repository. The raw dataset is not included here, so anyone reproducing the work must download it and verify the expected folders and manifest entries locally.
 
 ## Reproducing the current repository runs
 
