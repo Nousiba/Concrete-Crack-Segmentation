@@ -9,7 +9,7 @@
 ## Slide 1. Title and team (30 sec)
 
 Concrete Crack Segmentation Using Classical Digital Image Processing. CSE281, Alamein
-International University. Five team members with their work packages on screen.
+International University. Six team members with their verified work packages on screen. Confirm the sixth member's actual contribution with the team; do not infer it from the repository.
 
 ## Slide 2. Problem and motivation (50 sec)
 
@@ -124,3 +124,8 @@ From the executed `notebooks/02_results.ipynb` only:
 The README baseline table, section 4 of the report and the root `baseline_results_dev.csv`
 now carry the same baseline numbers the deck uses, so a value can be checked in any of the
 three.
+
+
+## Export status
+
+This file is the editable slide outline, not the PowerPoint deck. Regenerate `report/Presentation.pptx` from the reviewed outline and current report figures/tables before submission. The existing PowerPoint is an older binary export and should not be assumed to contain these corrections.
