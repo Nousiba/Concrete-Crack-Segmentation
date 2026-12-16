@@ -23,7 +23,7 @@ The dataset contains real-world concrete surface images and corresponding pixel-
 - Images without masks: 0.
 - Masks without images: 13.
 
-Images and masks will be matched by filename. Invalid and unmatched files will be excluded.
+Images and masks are matched by filename. Invalid and unmatched files are excluded from the 445 paired examples used by the project.
 
 ## Image Specifications
 - Color format: RGB.
