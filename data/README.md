@@ -58,10 +58,10 @@ Images and masks are matched by filename. Invalid and unmatched files are exclud
 - Use fixed random seeds for reproducibility.
 
 ## Data Splitting
-- **Development Set:** 70%.
-- **Test Set:** 30%.
+- **Development Set:** 311 matched pairs (69.9%).
+- **Test Set:** 134 matched pairs (30.1%).
 
-The development set will be used for experimentation and parameter tuning. The test set will be reserved exclusively for final evaluation.
+The committed `development_set.csv` and `test_set.csv` manifests are the source of truth. Use development data for experimentation and parameter tuning; reserve the test set for final evaluation. Do not regenerate or reshuffle these manifests.
 
 ## Ground Truth
 Ground truth masks identify crack regions as foreground pixels and non-crack regions as background pixels.
