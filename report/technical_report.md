@@ -184,7 +184,6 @@ The table below reflects the team's assigned work packages.
 | Maryam Yasser | Restoration and frequency processing | `src/restoration.py`, `src/frequency.py` and restoration experiments |
 | Mariam Emad | Segmentation and thresholding | `src/segmentation.py`, `src/pipeline.py` and threshold experiments |
 | Yasmin Salah | Morphology and evaluation | `src/morphology.py`, `src/evaluate.py`, `src/metrics.py` and evaluation evidence |
-| Menna Ahmed | Work package to be confirmed | Confirm actual contribution and supporting commits/evidence with the team before submission |
 
 ## 13. Conclusion
 
