@@ -11,13 +11,13 @@ This project segments crack pixels in real concrete-surface photographs using cl
 
 The task is challenging because concrete texture, illumination changes, low contrast, noise, thin cracks and discontinuous crack structures can cause false detections or missed pixels.
 
-## Final submission files
+## Submission artifacts
 
-- [Technical report (PDF)](report/technical_report.pdf)
-- [Presentation (PowerPoint)](report/Presentation.pptx)
+- [Technical report source (Markdown)](report/technical_report.md) — current editable report source.
+- [Technical report (PDF)](report/technical_report.pdf) and [presentation (PowerPoint)](report/Presentation.pptx) — existing exports; **these binary files still need to be regenerated from the current report and slide content before final submission**.
 - [Archived experiment evidence (ZIP)](experiments/Experiments.zip)
 - [Source code](src/), [notebooks](notebooks/), and [dataset instructions](data/README.md)
-- [Automated test results](https://github.com/Nousiba/Concrete-Crack-Segmentation/actions/runs/48628321956) — successful on the code revision of 10 December 2026 (`f58ae2b`).
+- [Automated test results](https://github.com/Nousiba/Concrete-Crack-Segmentation/actions/runs/48628321956) — historical successful run on the code revision of 10 December 2026 (`f58ae2b`); rerun CI for this branch before merging.
 
 The repository's `main` branch is the submission reference. The historical `v1.0` tag predates the final merge and should not be used to download the current submission.
 
@@ -239,7 +239,7 @@ The dataset root must contain `rgb/` and `BW/`. The evaluation command writes pe
 
 ## Submission state
 
-The final submission fixes and revised deliverables were merged into `main` on 10 December 2026. The subsequent code revision `f58ae2b` passed the GitHub Actions Python test workflow. The final PDF and PowerPoint are linked above. The historical `v1.0` tag remains older than `main`; use the default branch for the current submission. Team authorship confirmation and verification of the live demo remain the responsibility of the team.
+The code maintenance changes were merged into `main` on 10 December 2026. The historical `v1.0` tag remains older than `main`; use the default branch for the current code. The PDF and PowerPoint currently in `report/` are older exports and must be regenerated from the current Markdown report and reviewed slide content before they are treated as final. Team authorship confirmation and live-demo verification remain the responsibility of the team.
 
 The noise-robustness and restoration results in the deck and report come from the corresponding cells of `notebooks/02_results.ipynb`, whose saved outputs are committed. `notebooks/03_noise_robustness.ipynb` regenerates the same runs as four per-run CSVs in `experiments/` for anyone who wants the raw numbers alongside the tables.
 
