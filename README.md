@@ -34,6 +34,7 @@ A deployed public demo runs the frozen final pipeline on any uploaded concrete p
 | Maryam Yasser | Restoration and frequency-domain processing |
 | Mariam Emad | Segmentation and thresholding |
 | Yasmin Salah | Morphological refinement and evaluation |
+| Menna Ahmed | Work package and evidence to be confirmed by the team |
 
 The report contribution table records the assigned packages and expected evidence paths. The team must confirm exact authorship against the Git commit history before final submission.
 
