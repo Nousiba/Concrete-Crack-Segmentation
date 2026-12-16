@@ -34,6 +34,22 @@ def adaptive_mask(gray, block_size=31, c=5):
                                    cv2.THRESH_BINARY_INV, block_size, c)
     return result.astype(np.uint8)
 
+def combine_edges(intensity_mask, edge_mask, mode="union", distance=5):
+    """Combine a threshold mask with an edge mask.
+
+    "union" keeps every pixel of both masks. "gated" keeps an edge pixel only
+    when the threshold mask has a pixel within a distance x distance window.
+    "none" ignores the edge mask. Returns a uint8 0/1 mask.
+    """
+    if mode == "none":
+        return (intensity_mask > 0).astype(np.uint8)
+    if mode == "gated":
+        near = cv2.dilate(intensity_mask, np.ones((distance, distance), np.uint8))
+        edge_mask = np.logical_and(edge_mask, near)
+    elif mode != "union":
+        raise ValueError(f"Unknown edge mode: {mode}")
+    return np.logical_or(intensity_mask, edge_mask).astype(np.uint8)
+
 def gradient_masks(gray):
     """Edge and second-derivative masks for one grayscale image.
 

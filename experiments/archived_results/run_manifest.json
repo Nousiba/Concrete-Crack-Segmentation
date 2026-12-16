@@ -1,0 +1,15 @@
+{
+  "dataset_root": "/content/drive/MyDrive/CrackDataset/CrackDataset",
+  "development_images": 311,
+  "test_images": 134,
+  "selected_pipeline": "B",
+  "selected_config": {
+    "smoothing_kernel": 7
+  },
+  "development_mean_IoU": 0.21234598595465323,
+  "test_mean_IoU": 0.19455196828283747,
+  "test_std_IoU": 0.09707942553604174,
+  "test_best_IoU": 0.5057810578105781,
+  "test_worst_IoU": 0.02018265724336012,
+  "test_images_evaluated": 134
+}

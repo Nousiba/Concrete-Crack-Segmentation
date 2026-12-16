@@ -23,7 +23,7 @@ The dataset contains real-world concrete surface images and corresponding pixel-
 - Images without masks: 0.
 - Masks without images: 13.
 
-Images and masks will be matched by filename. Invalid and unmatched files will be excluded.
+Images and masks are matched by file name; the 13 masks without a photograph are not used. The dataset page describes 458 photographs, so our copy is missing 13 of them.
 
 ## Image Specifications
 - Color format: RGB.
@@ -49,60 +49,18 @@ Images and masks will be matched by filename. Invalid and unmatched files will b
 - Academic use licence: Verified (CC BY 4.0).
 - Google Colab compatibility: Successfully tested.
 
-## Data Preparation
-- Match images with corresponding ground truth masks.
-- Remove invalid and unmatched files.
-- Verify image dimensions and data types.
-- Standardize image loading and intensity ranges.
-- Convert RGB images to grayscale when required.
-- Use fixed random seeds for reproducibility.
+## Split
+311 development and 134 test pairs, fixed in `development_set.csv` and `test_set.csv` at the repository root. All tuning uses the development set.
 
-## Data Splitting
-- **Development Set:** 70%.
-- **Test Set:** 30%.
-
-The development set will be used for experimentation and parameter tuning. The test set will be reserved exclusively for final evaluation.
-
-## Ground Truth
-Ground truth masks identify crack regions as foreground pixels and non-crack regions as background pixels.
-
-## Controlled Degradation
-- Gaussian noise.
-- Salt-and-pepper noise.
-
-Controlled noise levels and fixed random seeds will be used for reproducible restoration experiments.
-
-## Evaluation Metrics
-- **IoU:** Primary segmentation evaluation metric.
-- **MSE:** Image restoration error measurement.
-- **PSNR:** Image restoration quality measurement.
-
-## Dataset Download Instructions
-1. Open the dataset URL.
-2. Download and extract the dataset archive.
-3. Locate the rgb and BW folders.
-4. Verify image-mask correspondence.
-5. Prepare the development and test sets.
-
-## Dataset Storage
-The dataset will be accessed through Google Drive and Google Colab. Large raw image files will not be uploaded to GitHub.
-
-## Current Status
-Dataset preparation, image-mask pairing, image analysis, metric testing, and baseline experiments have been completed successfully. A total of 445 matching image-mask pairs were identified. Dataset licence has been verified as CC BY 4.0.
-
-## Reproducing the current repository runs
-
-The fixed manifests in the repository contain **311 development pairs** and **134 held-out test pairs** (445 total). The Phase 3 notebook currently expects the extracted dataset at:
-
-`/content/drive/MyDrive/CrackDataset/CrackDataset`
-
-The expected layout is:
-
-```text
-CrackDataset/
-└── CrackDataset/
-    ├── rgb/
-    └── BW/
+## Download
+```bash
+python data/download_dataset.py
 ```
+If that fails, open the dataset page, press "Download All", and run
+```bash
+python data/download_dataset.py --archive FILE.zip
+```
+The script unpacks the photographs to `data/CrackDataset/rgb/` and the masks to `data/CrackDataset/BW/`, then checks that every file in the two manifests is present. The raw data is not stored in git.
 
-Pair files using the image and mask columns in `development_set.csv` and `test_set.csv`; do not assume extensions are identical. Keep the manifests unchanged when reproducing the reported results. The test set must remain held out until development selection is frozen. The raw dataset is not stored in this GitHub repository.
+## Controlled degradation
+Gaussian, salt-and-pepper, speckle and Poisson noise with fixed seeds, in `src/data.py`.

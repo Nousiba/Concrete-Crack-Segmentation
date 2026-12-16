@@ -1,0 +1,387 @@
+% Compiles with IEEEtran when it is installed (for example on Overleaf) and
+% falls back to an equivalent two-column layout otherwise.
+\IfFileExists{IEEEtran.cls}{%
+  \documentclass[conference]{IEEEtran}\newcommand{\isieee}{1}}{%
+  \documentclass[10pt,twocolumn]{article}\newcommand{\isieee}{0}}
+\usepackage{mathptmx,graphicx,booktabs,amsmath,url,cite}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\graphicspath{{figures/}}
+\ifnum\isieee=0
+  \usepackage[letterpaper,top=0.75in,bottom=1in,left=0.63in,right=0.63in,columnsep=0.25in]{geometry}
+  \usepackage{titlesec,caption}
+  \renewcommand{\thesection}{\Roman{section}}
+  \renewcommand{\thesubsection}{\Alph{subsection}}
+  \renewcommand{\thetable}{\Roman{table}}
+  \titleformat{\section}{\normalfont\normalsize\scshape\centering}{\thesection.}{0.5em}{}
+  \titleformat{\subsection}{\normalfont\normalsize\itshape}{\thesubsection.}{0.5em}{}
+  \titlespacing*{\section}{0pt}{9pt plus 2pt}{4pt}
+  \titlespacing*{\subsection}{0pt}{7pt plus 2pt}{3pt}
+  \captionsetup{font=footnotesize,labelsep=period}
+  \captionsetup[figure]{name=Fig.}
+  \captionsetup[table]{name=TABLE,justification=centering}
+  \setlength{\parindent}{1em}
+\fi
+\newcommand{\code}[1]{{\small\path{#1}}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.04}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\emergencystretch=2em
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@dblfptop}{0pt}\makeatother
+\begin{document}
+\title{\LARGE Classical Image-Processing Pipelines for Pixel-Level Concrete Crack Segmentation}
+\ifnum\isieee=1
+\author{\IEEEauthorblockN{Nousiba Adel, Nada Elshahat, Maryam Yasser, Mariam Emad, Yasmin Salah}
+\IEEEauthorblockA{Faculty of Computer Science and Engineering, Alamein International University, Egypt\\
+CSE281 Digital Image Processing, Course Project}}
+\else
+\author{Nousiba Adel, Nada Elshahat, Maryam Yasser, Mariam Emad, Yasmin Salah\\[2pt]
+\small Faculty of Computer Science and Engineering, Alamein International University, Egypt\\
+\small CSE281 Digital Image Processing, Course Project}
+\date{}
+\fi
+\maketitle
+
+\begin{abstract}
+We segment cracks in real concrete photographs with classical image processing only and report the crack area of each image. The public Concrete Crack Segmentation dataset supplies 445 matched image and mask pairs, split into 311 development and 134 test images. Two baselines and three pipelines of increasing complexity are compared, tuned one factor at a time on the development split, and examined with four ablations, a restoration study and a noise study. The pipeline that was frozen, contrast stretching, a $7\times7$ median filter, an adaptive threshold and a union with Sobel edges, reaches a mean IoU of 0.2123 on development and 0.1946 on test. It does not beat the trivial baseline: a fixed threshold at 127 reaches 0.3783 and 0.3891. A variant of the third pipeline without histogram equalization reaches 0.4652 on development, but the original candidate ranking left it out and it has no test score. In the 20 worst test images, 73.2\% of the false-positive pixels come from the adaptive threshold and 26.8\% from the Sobel union. In 12 of the 20 the adaptive threshold fires on fine surface pores, which points to a size filter as the most direct fix.
+\end{abstract}
+
+\section{Introduction and Problem Statement}
+Cracks are an early sign of deterioration in concrete. A building-inspection engineer who photographs a surface needs to know where it is cracked and how much of it is affected. Our pipeline takes one photograph and returns a binary crack mask, the crack area in pixels and as a percentage of the frame, the bounding box of the longest crack candidate, and a decision: \emph{inspect} or \emph{no long crack found}.
+
+A wrong output has two different costs. A false negative hides a defect. A false positive marks texture, shadow or a stain as crack and sends someone to inspect nothing. Cracks cover about 1.4\% of the pixels, so an empty mask would already be more than 98\% accurate. We therefore use Intersection over Union (IoU), which ignores the large true background and charges for both error types, and we report precision and recall next to it to show which error dominates.
+
+No learned model is used at any point. The main finding is a negative one, and the report treats it as a result to explain: more stages did not beat one threshold.
+
+\section{Dataset and Image Analysis}
+\subsection{Dataset and splits}
+We use the Concrete Crack Segmentation dataset by \"Ozgenel~\cite{data} (CC BY 4.0). Its page describes 458 photographs with pixel-level masks. Our copy holds 445 photographs and 458 masks, so 13 masks have no photograph and 445 pairs are usable.
+
+The split has 311 development and 134 test pairs with no overlap, fixed in \code{development_set.csv} and \code{test_set.csv}. Every result in this report uses these two files except the measured part of the image analysis in this section. That part was run on an earlier random split with the same sizes, in which 92 of the present test images belonged to the development side. It fixed no parameter of the pipelines: the threshold of 127 is prescribed by the project specification. The earlier manifests and their baseline results are kept in \code{experiments/previous_repository_split/}.
+
+\subsection{Loading and ground truth}
+One function in \code{src/data.py} loads every image. It converts BGR to RGB and to 8-bit grayscale, and shrinks an image whose longest side exceeds 1024 pixels. Photographs are resized with area interpolation and masks with nearest-neighbour interpolation, so that a mask never contains invented values. The output is \texttt{uint8} in 0--255 for images and 0/1 for masks.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.94\textwidth]{analysis}
+\caption{Image analysis. (a) Images 011.jpg and 272.jpg with their histograms: one background mode, with the crack in its lower tail. (b) Image 011.jpg and its centred log-magnitude spectrum: a bright low-frequency core with weak directional energy.}
+\label{fig:analysis}
+\end{figure*}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{examples}
+\caption{Development images 011.jpg and 017.jpg: RGB input, grayscale and ground truth. The crack covers a very small part of the frame.}
+\label{fig:examples}
+\end{figure}
+
+\subsection{What the images look like}
+The original photographs are $4032\times3024$ or $3264\times2448$ pixels. Fig.~\ref{fig:examples} shows two of them. In a sample of 40 images the crack covers between 0.51\% and 2.79\% of the pixels, 1.36\% on average, and is on average 69.8 gray levels darker than the background, with a minimum of 37.5.
+
+The histograms in Fig.~\ref{fig:analysis}(a) have one background mode, and the crack sits in its lower tail. That is why a single global threshold can work at all. The illumination is uneven: a heavy blur of the typical image 258.jpg and of the low-contrast image 028.jpg varies by 77 and 67 gray levels across the frame. Sensor noise is low, with a robust estimate of $\sigma=1.48$, so false detections come from texture and shading and not from noise. In the spectrum of Fig.~\ref{fig:analysis}(b) the bright core holds the illumination and large structures, while the thin crack spreads its energy weakly over middle and high frequencies. Any low-pass filter therefore removes part of the crack along with the texture.
+
+\subsection{Resolution and gray-level study}
+Table~\ref{tab:res} measures how far an image can be reduced. For resolution, the ground-truth mask of 258.jpg is shrunk and expanded again, and a setting is accepted when the result still overlaps the original with an IoU of at least 0.7. For gray levels, an adaptive threshold is scored on 20 images and a setting is accepted when it keeps 90\% of its full-depth IoU. The lowest usable settings are $512\times384$ pixels and 64 gray levels. Fig.~\ref{fig:res} shows why a visual check is misleading: the crack is still visible to the eye at one eighth of the resolution, but too few of its pixels survive for a pixel-level measurement.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Resolution and gray-level reduction}
+\label{tab:res}
+\begin{tabular}{@{}lcc@{\hspace{10pt}}lcc@{}}\toprule
+Size & Mask IoU & Usable & Levels & IoU & Usable\\\midrule
+$1024\times768$ & 1.000 & yes & 256 & 0.312 & yes\\
+$512\times384$ & 0.845 & yes & 64 & 0.304 & yes\\
+$256\times192$ & 0.626 & no & 16 & 0.177 & no\\
+$128\times96$ & 0.384 & no & 8 & 0.113 & no\\
+$64\times48$ & 0.195 & no & 4 & 0.103 & no\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{resolution}
+\caption{Image 011.jpg at four resolutions (top) and four gray-level counts (bottom). Visibility to the eye outlasts the measured limits of Table~\ref{tab:res}.}
+\label{fig:res}
+\end{figure}
+
+\subsection{Findings and decisions}
+Table~\ref{tab:find} lists the findings and the design decision that follows from each one.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Findings and the decisions they led to}
+\label{tab:find}
+\begin{tabular}{@{}p{0.45\columnwidth}p{0.49\columnwidth}@{}}\toprule
+Finding & Decision\\\midrule
+Cracks cover 0.51--2.79\% of the pixels & Score with IoU, not accuracy; report precision and recall\\
+Crack lies in the lower histogram tail & Compare global, Otsu and adaptive thresholds\\
+Illumination varies by about 70 levels & Include a local threshold and a low-pass stage\\
+Noise is low, texture is strong & Compare smoothing filters and sweep the kernel size\\
+Cracks are thin and broken & Sweep structuring-element size and shape; fill holes; drop small objects\\
+Detail is lost below $512\times384$ & Cap the longest side at 1024 pixels, not lower\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Metrics and Controlled Degradation}
+For a ground-truth set $A$ and a predicted set $B$,
+\begin{equation}\mathrm{IoU}=\frac{|A\cap B|}{|A\cup B|},\end{equation}
+with precision $|A\cap B|/|B|$ and recall $|A\cap B|/|A|$. Two empty masks count as a perfect match. IoU is computed per image and then averaged; the standard deviation is the sample value over images. Restoration is scored against the clean image with
+\begin{equation}\mathrm{PSNR}=10\log_{10}\frac{255^2}{\mathrm{MSE}}.\end{equation}
+All metrics are in \code{src/metrics.py} and are tested on small arrays worked by hand.
+
+Degraded copies are generated from the clean images with fixed seeds. Level 10, 20 or 30 means the standard deviation in gray levels for Gaussian noise and the percentage of corrupted pixels for salt-and-pepper noise. Each level uses seeds 11, 22 and 33.
+
+\section{Methodology}
+\subsection{Baselines}
+The trivial baseline marks every pixel of the raw grayscale image below 127 as crack. The simple baseline applies Otsu's threshold to the raw image, followed by one $3\times3$ opening.
+
+\subsection{Three pipelines}
+Fig.~\ref{fig:pipes} shows the pipelines with the data type and value range between stages.
+
+\emph{Pipeline A} is contrast stretching followed by Otsu's threshold. \emph{Pipeline B} adds a median filter, replaces Otsu by an adaptive Gaussian threshold ($31\times31$ window, $C=5$), and joins the result with a Sobel edge mask. \emph{Pipeline C} uses contrast stretching, histogram equalization, $5\times5$ Gaussian smoothing with $\sigma=1$, a Gaussian low-pass filter in the frequency domain, the same adaptive threshold, and a refinement by opening, closing, hole filling and removal of components under eight pixels.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.94\textwidth]{pipelines}
+\caption{Pipelines A, B and C with the data passed between stages. Four stages of Pipeline C can be switched off, which gives the ablations of Table~\ref{tab:abl}.}
+\label{fig:pipes}
+\end{figure*}
+
+The reasons for the main choices are these. Contrast stretching comes first because none of the 30 images we checked uses the full 0--255 range. The median filter is used in Pipeline B because it removes isolated specks without blurring a thin edge as much as a mean filter of equal size. The adaptive threshold answers the uneven illumination. The Sobel union was meant to recover parts of a crack that cross a bright patch. The frequency-domain filter exposes a single parameter, the cutoff $D_0$. In the refinement, opening runs before closing so that specks are removed before gaps are bridged.
+
+\subsection{NumPy implementations}
+Ten operations are written in NumPy in \code{src/numpy_ops.py}, two per work package. Table~\ref{tab:np} gives the comparison with the library on a random image. All ten are also worked by hand on $3\times3$ patches in \code{experiments/hand_worked_examples_phase3.md}.
+
+\begin{table}[t]\centering\footnotesize
+\caption{NumPy operations compared with the library on a random $200\times300$ image}
+\label{tab:np}
+\begin{tabular}{@{}lllc@{}}\toprule
+Operation & Reference & Border & Max diff.\\\midrule
+Global threshold & \texttt{cv2.threshold} & none & 0\\
+IoU & worked by hand & none & 0\\
+Negative & \texttt{cv2.bitwise\_not} & none & 0\\
+Contrast stretch & \texttt{cv2.normalize} & none & 0\\
+Mean $3\times3$ & \texttt{cv2.blur} & reflect & 0\\
+Median $3\times3$ & \texttt{cv2.medianBlur} & replicate & 0\\
+Gaussian $3\times3$ & \texttt{cv2.GaussianBlur} & reflect & 1\\
+Sobel magnitude & \texttt{cv2.Sobel} & reflect & 0\\
+Dilation & \texttt{cv2.dilate} & zero & 0\\
+Erosion & \texttt{cv2.erode} & one & 0\\\bottomrule
+\end{tabular}
+\end{table}
+
+Two examples show the method. For the mean filter on the patch with rows 10, 20, 30; 40, 50, 60; 70, 80, 90, the centre is $450/9=50$. The reflected top-left neighbourhood sums to 210, so the corner is $210/9=23.33$, stored as 23. For Sobel on a patch of tens with a centre of 50, the top-left pixel has $g_x=g_y=40$ and a magnitude of $\sqrt{3200}=56.57$, while the centre gives 0 by symmetry. The code prints the same values. The Gaussian filter differs by one gray level in some pixels because the library rounds in fixed-point arithmetic.
+
+\subsection{Measurement and decision}
+After segmentation the connected components are labelled with 8-connectivity. The program reports the crack area, the number of components, and the bounding box of the component with the longest diagonal. The decision is \emph{inspect} when that diagonal reaches 25\% of the image diagonal. This limit is a stated design choice. It was not tuned, and it is not a safety criterion.
+
+\section{Experiments}
+\subsection{Setup}
+All studies in this section use the 311 development images. The log in \code{experiments/experiment_log.csv} lists each run with its parameters, seed, time and source file. Runs made before the log was organized did not record who ran them, and the log says so. Processing time is measured around the pipeline call on a Google Colab CPU.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.84\textwidth]{sweeps}
+\caption{One-factor-at-a-time studies on 311 development images. Bars are mean IoU and whiskers one standard deviation over images, cut at zero. The vertical scales differ.}
+\label{fig:sweeps}
+\end{figure*}
+
+\subsection{Parameter studies}
+Fig.~\ref{fig:sweeps} shows the four sweeps.
+
+\emph{Median kernel.} Pipeline B improves from 0.0923 at size 3 to 0.1431 at 5 and 0.2123 at 7. The curve has not turned at 7, so 7 is the best tested value and not a proven optimum.
+
+\emph{Cutoff.} Two runs, on cutoffs 20, 35, 50 and 15, 35, 60, agree at the shared value of 35. Together they show a peak at $D_0=20$ with 0.1325. A higher cutoff lets more texture reach the threshold. A lower cutoff starts to erase the crack.
+
+\emph{Threshold method.} On the same contrast-stretched input, the global threshold at 127 reaches 0.3488, Otsu 0.0691 and the adaptive threshold 0.0491. Cracks cover so little of the image that Otsu splits the background into its bright and dark halves. The adaptive threshold reacts to any local dark spot, which on concrete means every pore. The value 0.3488 differs from the baseline value of 0.3783 because the baseline thresholds the raw image.
+
+\emph{Structuring element.} IoU rises from 0.0842 for a $3\times3$ ellipse to 0.1092 for a $7\times7$ rectangle. The whole range is 0.025, so in this configuration morphology cannot repair the mask that the threshold delivers.
+
+\subsection{Ablations}
+\begin{table}[t]\centering\footnotesize
+\caption{Pipeline C ablations, 311 development images}
+\label{tab:abl}
+\begin{tabular}{@{}lcc@{}}\toprule
+Configuration & Mean IoU & Std\\\midrule
+All stages (reference) & 0.0842 & 0.0483\\
+Without equalization & \textbf{0.4652} & 0.1176\\
+Without smoothing & 0.0812 & 0.0465\\
+Without frequency filter & 0.0411 & 0.0197\\
+Without morphology & 0.0811 & 0.0450\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:abl} removes one stage of Pipeline C at a time. Each row answers one question.
+
+\emph{Does equalization help?} No. Removing it raises the mean IoU from 0.0842 to 0.4652, the largest effect in the project. Equalization spreads the narrow background mode over the full range, so small texture differences exceed the constant $C=5$ and are marked as crack.
+
+\emph{Does the frequency filter help?} Yes. Without it the IoU falls to 0.0411.
+
+\emph{Do the spatial smoothing and the morphology help?} Very little. Each changes the IoU by about 0.003, because the low-pass filter already does the smoothing and the mask is dominated by texture.
+
+\subsection{Restoration filters}
+Table~\ref{tab:rest} and Fig.~\ref{fig:noise}(b) compare three $3\times3$ filters. Under Gaussian noise the filters lie within 1.7~dB of each other; the Gaussian filter is best at level 10 and the mean filter at levels 20 and 30. Under salt-and-pepper noise the median wins by 12.1~dB at level 10 and still by 5.7~dB at level 30. No single filter is best for both models. Since the measured noise of the dataset is low, this study supports the median against isolated outliers, but it does not show that the median is best for concrete texture.
+
+\begin{table}[t]\centering\footnotesize
+\caption{PSNR in dB against the clean image, $3\times3$ filters, development split, three seeds}
+\label{tab:rest}
+\begin{tabular}{@{}llccc@{}}\toprule
+Noise & Filter & Level 10 & Level 20 & Level 30\\\midrule
+Gaussian & Mean & 33.84 & \textbf{30.30} & \textbf{27.56}\\
+ & Gaussian & \textbf{34.25} & 30.17 & 27.24\\
+ & Median & 33.14 & 28.94 & 25.91\\\midrule
+Salt and & Mean & 23.89 & 20.56 & 18.43\\
+pepper & Gaussian & 23.51 & 20.18 & 18.08\\
+ & Median & \textbf{36.02} & \textbf{30.63} & \textbf{24.11}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.88\textwidth]{noise}
+\caption{Controlled degradation, development split, seeds 11, 22 and 33. (a) Mean IoU of the frozen Pipeline B; whiskers are one standard deviation over all images and seeds. (b) PSNR of the three filters; solid lines are Gaussian noise and dashed lines are salt-and-pepper noise.}
+\label{fig:noise}
+\end{figure*}
+
+\subsection{Noise robustness of the frozen pipeline}
+\begin{table}[t]\centering\footnotesize
+\caption{Pipeline B (median 7) on degraded development images. The standard deviation is over all images and seeds.}
+\label{tab:noise}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Noise & Level & IoU & Precision & Recall\\\midrule
+Gaussian & 10 & $0.1744\pm0.0737$ & 0.1910 & 0.7317\\
+ & 20 & $0.0865\pm0.0409$ & 0.0899 & 0.8053\\
+ & 30 & $0.0485\pm0.0272$ & 0.0494 & 0.8760\\\midrule
+Salt and & 10 & $0.2537\pm0.1207$ & 0.2998 & 0.6909\\
+pepper & 20 & $0.2442\pm0.1181$ & 0.2878 & 0.6888\\
+ & 30 & $0.2320\pm0.1142$ & 0.2721 & 0.6855\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:noise} and Fig.~\ref{fig:noise}(a) show that Gaussian noise is destructive. At level 30 the IoU is 0.0485, while recall rises to 0.8760: the crack is not lost, it is buried under false positives. Salt-and-pepper noise does no harm, and the IoU is even slightly above the clean value of 0.2123. A likely reason is that extreme pixels in the noisy image fix the minimum and maximum at 0 and 255, so the contrast stretch no longer amplifies the texture before the threshold.
+
+\section{Results}
+\subsection{Development split}
+\begin{table}[t]\centering\footnotesize
+\caption{Development results, 311 images}
+\label{tab:dev}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Method & IoU & Std & Prec. & Recall & Time (s)\\\midrule
+Fixed 127 & 0.3783 & 0.1719 & 0.7106 & 0.5170 & n/r\\
+Otsu + opening & 0.0714 & 0.1380 & 0.0983 & 0.8316 & n/r\\
+Pipeline A & 0.0691 & 0.1385 & 0.0935 & 0.8475 & 0.002\\
+Pipeline B, $k=7$ & 0.2123 & 0.1017 & 0.2412 & 0.7043 & 0.063\\
+Pipeline C & 0.0842 & 0.0483 & 0.0894 & 0.6426 & 0.281\\
+C, no equalization & \textbf{0.4652} & 0.1176 & n/r & n/r & 0.135\\\bottomrule
+\multicolumn{6}{@{}l}{n/r: not recorded in the run.}
+\end{tabular}
+\end{table}
+Table~\ref{tab:dev} compares all methods, and Fig.~\ref{fig:dev} plots the baselines and the three pipelines. The fixed threshold misses about half of the crack pixels, but 71\% of what it marks is crack. Otsu with opening does the opposite. Pipeline B is the best of the three default pipelines and stays far below the fixed threshold.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.93\columnwidth]{development}
+\caption{Development results of the baselines (grey) and the three pipelines (blue). Whiskers are one standard deviation over 311 images.}
+\label{fig:dev}
+\end{figure}
+
+\subsection{Selection, and what went wrong with it}
+The final pipeline was chosen by ranking candidates on development IoU. The ranking contained the three default pipelines, the median sweep and the cutoff sweep. It did not contain the baselines or the ablations. Pipeline B with $k=7$ won that restricted ranking and was frozen. A complete ranking would have chosen Pipeline C without equalization, which is the only configuration we measured that beats the fixed threshold on development data.
+
+This was a mistake in our procedure, and we keep the recorded selection and its test result visible. Replacing the configuration now is possible on development evidence alone, but it requires a second evaluation on a test split that has already been used for Pipeline B and the baselines. Any such result must be labelled as a second evaluation.
+
+\subsection{Test split}
+\begin{table}[t]\centering\footnotesize
+\caption{Test results, 134 images}
+\label{tab:test}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+Method & IoU & Std & Prec. & Rec. & Best & Worst\\\midrule
+Fixed 127 & \textbf{0.3891} & 0.1455 & 0.7578 & 0.4974 & 0.7250 & 0.0260\\
+Otsu + open & 0.0511 & 0.1108 & 0.0606 & 0.8388 & 0.7476 & 0.0107\\
+Pipeline B & 0.1946 & 0.0971 & 0.2189 & 0.7071 & 0.5058 & 0.0202\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:test} gives the test results. Pipeline B was evaluated on 4 December. Notebook 02 later repeated that evaluation with the same configuration, obtained the same numbers, and added the two baselines. No parameter was changed between the two runs.
+
+Pipeline B reaches 0.1946, half of the fixed threshold. The ranking of the three methods is the same as on development, and the drop from 0.2123 is small, so the problem is the method and not over-fitting. The best image for Pipeline B is 295.jpg and the worst is 032.jpg. The mean time is 0.066~s per image, about 9~s for the whole test set, against a limit of ten minutes.
+
+\section{Failure Analysis}
+\begin{table}[t]\centering\footnotesize
+\caption{The 20 worst test images of Pipeline B by category}
+\label{tab:fail}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Surface & Images & Mean IoU & Mean prec. & FP from Sobel\\\midrule
+Fine pore texture & 12 & 0.0802 & 0.0828 & 2.0\%\\
+Stained or patchy & 5 & 0.0427 & 0.0435 & 33.4\%\\
+Smooth, low contrast & 2 & 0.0205 & 0.0207 & 91.3\%\\
+Dark streaks & 1 & 0.0968 & 0.1004 & 1.1\%\\\bottomrule
+\end{tabular}
+\end{table}
+We inspected the 20 test images with the lowest IoU for Pipeline B. For each one we saved the input, the ground truth, every intermediate stage and an error map. Over the 20 images the mean precision is 0.068 and the mean recall is 0.712, so every failure is an over-segmentation. Table~\ref{tab:fail} groups them by the surface seen in the images.
+
+\emph{Fine pore texture} is the most common failure. In Fig.~\ref{fig:stages}(b) the adaptive threshold marks the crack correctly and also thousands of small, separate pores. Sobel adds almost nothing here. \emph{Stained or patchy} surfaces fail at both stages, because the borders of stains are dark on one side and have strong gradients. On \emph{smooth, low-contrast} surfaces the adaptive mask is nearly empty and Sobel causes the damage, as in Fig.~\ref{fig:stages}(a). The edge magnitude is normalized to the maximum of each image and then split by Otsu, so an image without strong edges still yields a large edge mask made of texture. In the single image with \emph{dark streaks}, the streaks have the same width and darkness as a crack.
+
+Fig.~\ref{fig:fail} shows further examples. In 286.jpg and 047.jpg the ground truth also contains a wide spalled area whose interior the pipeline misses, since a local threshold only responds near its borders.
+
+\begin{figure*}[t]\centering
+\begin{minipage}{0.48\textwidth}\centering\includegraphics[width=\textwidth]{stages_032}\\\footnotesize (a) 032.jpg, smooth surface\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering\includegraphics[width=\textwidth]{stages_094}\\\footnotesize (b) 094.jpg, fine pore texture\end{minipage}
+\caption{Every stage of Pipeline B on two failures. In the error maps green is correct, red is false positive and blue is missed. In (a) the Sobel mask floods the image; in (b) the adaptive threshold does.}
+\label{fig:stages}
+\end{figure*}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{failures}
+\caption{Failures 032.jpg (IoU 0.020), 051.jpg (0.062) and 048.jpg (0.082): input, ground truth, median stage and prediction.}
+\label{fig:fail}
+\end{figure}
+
+Over all 20 images the adaptive threshold produces 1\,397\,075 false-positive pixels (73.2\%) and the Sobel union adds 512\,520 (26.8\%). The stage to blame for the most common failure is the adaptive threshold. The concrete fix is to remove small connected components after the union, because pores are small and separate while a crack is long and connected. A second fix, for the smooth surfaces, is to accept a Sobel pixel only near a pixel of the adaptive mask. Both are implemented as options of Pipeline B and are candidates in the complete development ranking. Both ideas came from looking at test images, so a later test score for either of them would be slightly optimistic.
+
+\section{Deployment}
+The code is modular, and the notebooks import it from \code{src/}. The final settings are in \code{configs/final_config.json}. One command processes a raw photograph, and one reproduces the test metrics:
+{\footnotesize\begin{verbatim}
+python -m src.run_pipeline IMAGE --output MASK.png
+python -m src.evaluate_cli --dataset-root DATA
+\end{verbatim}}
+\noindent The first saves the mask and prints the crack area, the number of components, the longest component, the decision and the time of every stage. A Streamlit application, \code{streamlit_app.py}, runs the same frozen pipeline on an uploaded photograph and shows the overlay, the mask and the crack area. The unit tests run on every push through GitHub Actions.
+
+On a single-core Linux machine and 20 test images, the slowest stages of Pipeline B are the edge maps (33.9~ms), the median filter (23.2~ms), the adaptive threshold (6.0~ms) and the contrast stretch (2.0~ms).
+
+\subsection{Work beyond the requirements}
+\emph{Lossless compression.} Run-length and Huffman coding of the 134 test masks decode to identical masks. Against a mask packed at one bit per pixel, the sizes are 4.45 and 6.04 times smaller. Against \texttt{uint8} storage they are 35.6 and 48.3 times smaller.
+
+\emph{Speed.} Pipeline B built five edge maps and used only Sobel. Computing Sobel alone reduces the mean time from 64.63 to 34.55~ms, a factor of 1.87, with identical predictions on all 134 images.
+
+\emph{Other items.} The repository also has unit tests with continuous integration and the public demo named above.
+
+\section{Limitations, Ethics and Future Work}
+The frozen pipeline is weaker than one fixed threshold, and the best configuration we measured was not the one we tested. The sweeps are short, so they give the best tested values and not optima. All images come from one dataset, so we cannot say how the methods behave with another camera, surface or light. The fixed threshold in particular depends on the brightness of these photographs. The failure categories were assigned by looking at the images, not by a measured rule.
+
+Some comparisons are implemented but have no recorded result yet: the negative, log and gamma transformations and sharpening; the max, min, midpoint and alpha-trimmed filters; speckle and Poisson noise; ideal and Butterworth filters against the Gaussian one and its spatial equivalent; the Roberts, Prewitt, Laplacian and LoG detectors; and the order of opening and closing. They run from \code{notebooks/03_additional_experiments.ipynb}.
+
+The output is a measurement on an image. It is not a crack width in millimetres and not a structural assessment. A missed crack could hide a defect, so a qualified engineer must review every result, and the decision printed by the program must never be the only basis for calling a structure safe. The dataset is public and contains no personal data.
+
+Future work is to run the complete ranking, test the two fixes on development data, and check a second dataset.
+
+\section{Team Contributions}
+\begin{table*}[t]\centering\footnotesize
+\caption{Work packages, files, NumPy operations and experiments assigned to each member}
+\label{tab:team}
+\begin{tabular}{@{}p{0.11\textwidth}p{0.17\textwidth}p{0.24\textwidth}p{0.17\textwidth}p{0.23\textwidth}@{}}\toprule
+Member & Work package & Files & NumPy operations & Experiments\\\midrule
+Nousiba Adel & Tech lead, data and baselines & \code{data.py}, \code{metrics.py}, configurations, split files & Global threshold, IoU & Baselines, resolution study, complete ranking, noise robustness\\
+Nada Elshahat & Enhancement & \code{enhancement.py} & Negative, contrast stretch & Enhancement comparison, median-kernel sweep\\
+Maryam Yasser & Restoration and frequency domain & \code{restoration.py}, \code{frequency.py} & Mean filter, median filter & PSNR per noise type, cutoff sweep, spatial against frequency\\
+Mariam Emad & Segmentation & \code{segmentation.py}, \code{pipeline.py} & Gaussian filter, Sobel magnitude & Threshold methods, edge detectors\\
+Yasmin Salah & Morphology and evaluation & \code{morphology.py}, \code{evaluate.py}, \code{run_pipeline.py} & Dilation, erosion & Structuring elements, failure analysis, measurement table\\\bottomrule
+\end{tabular}
+\end{table*}
+Table~\ref{tab:team} lists the assigned work. The commit history of the repository records who submitted each file.
+
+An AI coding assistant (Claude) was used for code review, for parts of the test and experiment code, including \code{src/studies.py} and its command-line tools, for grouping the failure images, and for editing this report and the slides. The results come from running the code on the dataset.
+
+\section{Conclusion}
+We built two baselines and three classical pipelines and evaluated them on a fixed split. The frozen pipeline reaches a test IoU of 0.1946, and a fixed threshold reaches 0.3891. The experiments explain the gap. Cracks in these photographs are darker than the surface, so a global threshold is a strong prior, while equalization, a local threshold and an unrestricted edge union all amplify texture. Removing one harmful stage was worth more than every stage we added.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{data} \c{C}. F. \"Ozgenel, ``Concrete crack segmentation dataset,'' Mendeley Data, V1, 2019, doi: 10.17632/jwsn7tfbrp.1.
+\bibitem{spec} Alamein International University, ``CSE281 course project specification,'' 2026.
+\bibitem{cv} G. Bradski, ``The OpenCV library,'' \emph{Dr. Dobb's Journal of Software Tools}, 2000.
+\bibitem{np} C. R. Harris \emph{et al.}, ``Array programming with NumPy,'' \emph{Nature}, vol. 585, pp. 357--362, 2020.
+\bibitem{sp} P. Virtanen \emph{et al.}, ``SciPy 1.0: fundamental algorithms for scientific computing in Python,'' \emph{Nature Methods}, vol. 17, pp. 261--272, 2020.
+\end{thebibliography}
+\end{document}

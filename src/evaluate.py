@@ -153,13 +153,18 @@ def evaluate_noise_robustness(
 
 
 def summarize_noise_robustness(results):
-    """Return mean and sample standard deviation across images and seeds."""
-    metrics = ["IoU", "precision", "recall", "time_s"]
-    return (
-        results.groupby(["pipeline", "noise", "level"])[metrics]
-        .agg(["mean", "std"])
-        .reset_index()
-    )
-       
+    """Summarize robustness runs as mean and standard deviation over seeds.
 
-
+    Each seed is first averaged over the images; std_over_seeds is the sample
+    standard deviation of those per-seed means. std_over_images keeps the
+    spread across images and seeds, which is a different and larger quantity.
+    """
+    keys = ["pipeline", "noise", "level"]
+    per_seed = (results.groupby(keys + ["seed"])[
+        ["IoU", "precision", "recall", "time_s"]].mean().reset_index())
+    summary = per_seed.groupby(keys).agg(
+        mean_IoU=("IoU", "mean"), std_over_seeds=("IoU", "std"),
+        mean_precision=("precision", "mean"), mean_recall=("recall", "mean"),
+        mean_time_s=("time_s", "mean"), seeds=("seed", "nunique"))
+    summary["std_over_images"] = results.groupby(keys)["IoU"].std()
+    return summary.reset_index()

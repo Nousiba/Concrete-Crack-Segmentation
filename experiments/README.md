@@ -1,33 +1,17 @@
-# Reproducible experiment outputs
+# Experiments
 
-Run the following command from the repository root after downloading the dataset
-and placing its `rgb/` and `BW/` folders under the same dataset root used by
-`src.data.load_pair`:
+| File or folder | Content |
+|---|---|
+| `experiment_log.csv` | One row per run and metric. Author is "not recorded" for runs made before the log was organized |
+| `development_sweep_summary.csv` | Parameter sweeps and ablations, 311 development images |
+| `pipeline_comparison_development.csv` | Pipelines A, B (median 5) and C |
+| `final_test_summary.csv` | Frozen Pipeline B on the test split |
+| `archived_results/` | Per-image tables of the 4 December runs |
+| `failure_examples/`, `failure_categories.csv`, `failure_analysis.md` | The 20 worst test images, every stage, and their categories |
+| `hand_worked_examples_phase3.md`, `numpy_verification_phase3.csv` | NumPy checks |
+| `bonus.md` | Compression and speed |
+| `previous_repository_split/` | The split used by the first notebook only |
 
-```bash
-# Segmentation robustness only
-python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset --split-csv development_set.csv --skip-restoration
+`python -m src.study_cli` writes to `studies/`, `python -m src.measure_cli` to `measurements/`, and the compression and speed tools to `bonus/`.
 
-# Restoration filter comparison only
-python -m src.experiment_cli --dataset-root path/to/CrackDataset/CrackDataset --split-csv development_set.csv --skip-noise
-```
-
-The runner deliberately accepts only `development_set.csv`. It evaluates the frozen
-configuration in `configs/final_config.json` under Gaussian and salt-and-pepper noise
-at three levels and three fixed seeds. It writes per-run and grouped summary CSVs.
-It also compares mean, Gaussian and median restoration filters using MSE and PSNR.
-Use `--skip-restoration` to run only final-pipeline segmentation robustness, or `--skip-noise` to run only the restoration-filter comparison. At least one experiment family must remain enabled.
-
-Generated files:
-- `final_pipeline_noise_robustness_per_run.csv`
-- `final_pipeline_noise_robustness_summary.csv`
-- `restoration_filter_comparison_per_run.csv`
-- `restoration_filter_comparison_summary.csv`
-
-Do not run this script on the held-out test split. The test set remains reserved for
-the final, frozen evaluation. The script does not fabricate results: the CSV files
-are created only after it has processed the actual local dataset.
-
-## Original archived results
-
-The repository's December 4 ZIP contains original per-image CSVs, a restoration comparison, candidate ranking and an experiment log. Extract them with `python experiments/restore_archived_results.py`. These are historical records, not newly run experiments. Preserve unknown authors and seeds as unknown until confirmed by the team.
+The restoration table in `archived_results/` differs slightly from the report under salt-and-pepper noise. The noise function was corrected on 9 December so that it corrupts exactly the requested share of pixels, and the report uses the later run.

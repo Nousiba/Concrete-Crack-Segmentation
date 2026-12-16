@@ -50,4 +50,3 @@ def restore(image, method="median", k=3):
     if method in {"median", "max", "min", "midpoint", "alpha_trimmed"}:
         return order_filter(image, k, method)
     raise ValueError(f"Unknown restoration method: {method}")
-       
