@@ -1,18 +1,37 @@
-# Failure analysis: the 20 worst test images
+# Recorded test-set failure analysis
 
-Pipeline B with median kernel 7. Figures with every stage are in `failure_examples/`, numbers per image in `failure_categories.csv`.
+This file transcribes the 20 lowest-IoU rows already displayed by the executed
+Phase 3 notebook. It does not rerun evaluation or change the frozen configuration.
+The complete table is in `worst_test_cases_top20.csv`.
 
-All 20 are over-segmentations: mean precision 0.068, mean recall 0.712.
+## Evidence-backed observation
 
-| Surface | Images | Mean IoU | False positives added by Sobel | Cause |
-|---|---|---:|---:|---|
-| Fine pore texture | 094, 478, 047, 571, 585, 048, 097, 095, 049, 546, 583, 034 | 0.0802 | 2.0% | The adaptive threshold marks every small dark pore |
-| Stained or patchy | 027, 018, 025, 286, 051 | 0.0427 | 33.4% | Stain borders are locally dark and have strong gradients |
-| Smooth, low contrast | 032, 031 | 0.0205 | 91.3% | Sobel is normalized per image, so weak texture becomes edges |
-| Dark streaks | 084 | 0.0968 | 1.1% | Streaks look like cracks in width and darkness |
+The 20 lowest-IoU cases have precision between 0.0204 and 0.1004, while recall
+ranges from 0.5342 to 0.8443. This is a consistent false-positive-dominated
+failure pattern: many background pixels are labelled as crack. It is consistent
+with the pipeline's union of adaptive-threshold and Sobel-edge masks, but the
+specific causal stage remains a hypothesis until intermediate images are
+visually reviewed.
 
-The categories were assigned by looking at the saved figures. The pixel counts are measured.
+## Proposed failure category
 
-Over the 20 images the adaptive threshold gives 1,397,075 false-positive pixels (73.2%) and the Sobel union adds 512,520 (26.8%). In 286 and 047 the ground truth also has a wide spalled area whose interior is missed.
+- **False-positive / texture-edge over-segmentation:** all 20 listed failures
+  have low precision and substantially higher recall. The prediction labels
+  too much of the image as crack.
+- **Likely contributing stages (hypothesis):** adaptive thresholding and the
+  unconditional Sobel union in Pipeline B.
+- **Candidate fix for a new development-only experiment:** require Sobel edges
+  to overlap or lie near adaptive-threshold foreground, or test a stricter edge
+  threshold. Do not tune this using the held-out test set.
 
-**Most common failure:** pores marked by the adaptive threshold. **Fix:** remove small connected components after the union (`component_min_area`). **Second fix, for smooth surfaces:** keep a Sobel pixel only near the adaptive mask (`edge_mode: gated`). Both are in the development ranking of `src/study_cli.py`. Because the ideas came from test images, a later test score for them would be slightly optimistic.
+## Visual inspection status
+
+The executed Phase 3 notebook displayed input, ground-truth and prediction panels for the worst cases and saved them to the team's Colab Drive folder; those PNG files are not checked into this repository. The categories above are therefore drawn from the recorded per-image metrics rather than from the images themselves, and no visual subcategory such as uneven lighting or touching cracks is claimed. Regenerating the panels for these already-ranked 20 filenames, without recomputing IoU, is the obvious next step for anyone continuing the work.
+
+## Reproducible visual review
+
+Run `python -m experiments.render_failure_cases --dataset-root PATH` from the repository root. The script uses the historical ranking and frozen configuration, produces one panel per case with all returned stages, and does not recompute metrics or tune parameters. The actual visual categories must be recorded by the team after inspecting these panels.
+
+
+## Reproduction audit (2026-12-10)
+The original Drive split (311 development, 134 test, no overlap) differed from the repository manifests. Both earlier repository manifests are preserved in `previous_repository_split/`. The Drive manifests are restored to the root; all 20 archived worst cases were independently reproduced with the frozen B configuration, without tuning. Maximum absolute IoU discrepancy: 6.94e-17. Mean precision 0.067664; mean recall 0.712309. Adaptive threshold accounts for 1,397,075 false-positive pixels (73.2%); the Sobel union adds 512,520 (26.8%). Sobel contributes the majority in 3 of 20 cases; adaptive threshold dominates in the other 17. These are descriptive diagnostic results on previously evaluated cases, not a new test selection or evidence of improved performance. Figures were rendered locally; regenerate them with the documented renderer. Any future tuning must use development data only.

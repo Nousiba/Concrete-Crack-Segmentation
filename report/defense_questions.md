@@ -23,13 +23,6 @@ Each member should be able to explain their assigned code without reading the no
 - **Mariam Emad:** Otsu/global/adaptive thresholding, Sobel magnitude, why edge union creates false positives.
 - **Yasmin Salah:** structuring elements, dilation/erosion, opening/closing, hole filling, connected components and failure metrics.
 
-## Questions this repository is likely to raise
-
-- Why was Pipeline B frozen when C without equalization scored 0.4652? The ranking covered the default pipelines and two sweeps, not the ablations. It was a procedure error, stated in Section VI of the report.
-- Why does the first notebook show a baseline of 0.4472? It used an earlier split.
-- Why does salt-and-pepper noise not hurt Pipeline B? The extreme pixels fix the range, so the contrast stretch no longer amplifies texture.
-- Why does Otsu fail? Cracks are about 1.4% of the pixels, so Otsu splits the background.
-
 ## Practical defense rule
 
 For every claimed experiment, state the changed factor, fixed factors, split, metric, observed result and conclusion. If an experiment has not been run, say so directly.

@@ -1,13 +1,12 @@
 """Three progressively more sophisticated crack segmentation pipelines."""
+import cv2
 import numpy as np
 from .enhancement import (
     contrast_stretch, gaussian_filter, median_filter, histogram_equalization
 )
 from .frequency import frequency_filter
-from .segmentation import (
-    otsu_mask, adaptive_mask, combine_edges, gradient_masks
-)
-from .morphology import refine, remove_small
+from .segmentation import otsu_mask, adaptive_mask, gradient_masks
+from .morphology import refine
 from .metrics import crack_measurement
 
 
@@ -36,11 +35,8 @@ def run_pipeline(gray, name="C", config=None):
         )
         stages["adaptive_threshold"] = pred
         edges = gradient_masks(denoised)["sobel"]
-        pred = combine_edges(pred, edges, cfg.get("edge_mode", "union"))
+        pred = np.logical_or(pred, edges).astype(np.uint8)
         stages["threshold_plus_sobel"] = pred
-        if cfg.get("component_min_area", 0):
-            pred = remove_small(pred, int(cfg["component_min_area"]))
-            stages["component_filter"] = pred
     elif name == "C":
         work = enhanced
         if cfg.get("use_equalization", True):

@@ -9,8 +9,8 @@ five possible routes. This note covers two of them:
 
 Both were carried out on the frozen configuration in `configs/final_config.json`
 (the same one behind the test results in the report) over the 134 images of the
-held-out test split. No parameter was tuned and nothing was selected using the
-test split.
+held-out test split. No parameter was tuned, nothing was selected using the test
+split, and the existing pipeline, notebooks, report and tests were not modified.
 
 ## 1. Lossless compression of the final output
 
@@ -123,3 +123,5 @@ python -m src.speed_cli --dataset-root path/to/CrackDataset --split-csv test_set
 its input, and `src.speed_cli` stops with an error if any prediction differs
 from the reference implementation, so neither table can be produced from a run
 that broke either guarantee.
+
+

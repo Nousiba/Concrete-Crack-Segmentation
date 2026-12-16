@@ -3,8 +3,8 @@
 Work package: restoration and frequency-domain processing.
 """
 
+import cv2
 import numpy as np
-
 def centered_spectrum(image):
     """Centered log magnitude spectrum of a grayscale image.
 
@@ -45,5 +45,4 @@ def frequency_filter(image, kind="gaussian_low", cutoff=35, order=2):
         raise ValueError(f"Unknown frequency filter: {kind}")
     spectrum = np.fft.fftshift(np.fft.fft2(image.astype(np.float32)))
     restored = np.fft.ifft2(np.fft.ifftshift(spectrum * mask)).real
-    display = 20 * np.log(np.abs(spectrum) + 1)
-    return np.clip(restored, 0, 255).astype(np.uint8), display, mask
+    return np.clip(restored, 0, 255).astype(np.uint8), centered_spectrum(image), mask

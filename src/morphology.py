@@ -38,54 +38,6 @@ def refine(mask, size=3, shape="ellipse", min_area=8):
             cleaned[labels == idx] = 1
     return cleaned
 
-def remove_small(mask, min_area):
-    """Drop 8-connected components smaller than min_area pixels."""
-    binary = (np.asarray(mask) > 0).astype(np.uint8)
-    _, labels, stats, _ = cv2.connectedComponentsWithStats(
-        binary, connectivity=8)
-    keep = stats[:, cv2.CC_STAT_AREA] >= min_area
-    keep[0] = False
-    return keep[labels].astype(np.uint8)
-
-def open_close(mask, size=3, shape="ellipse", order="open_close"):
-    """Apply opening and closing in the requested order to a binary mask."""
-    steps = {"open_close": (cv2.MORPH_OPEN, cv2.MORPH_CLOSE),
-             "close_open": (cv2.MORPH_CLOSE, cv2.MORPH_OPEN)}
-    if order not in steps:
-        raise ValueError(f"Unknown order: {order}")
-    result = (np.asarray(mask) > 0).astype(np.uint8)
-    kernel = structuring_element(size, shape)
-    for operation in steps[order]:
-        result = cv2.morphologyEx(result, operation, kernel)
-    return result
-
-def inspection_decision(mask, min_extent=0.25):
-    """Turn a crack mask into the final measurement and decision.
-
-    The extent is the bounding-box diagonal of the longest 8-connected
-    component divided by the image diagonal. The decision is "inspect" when
-    the extent reaches min_extent, otherwise "no long crack found". The limit
-    is a stated design choice, not a tuned parameter or a safety criterion.
-    """
-    binary = (np.asarray(mask) > 0).astype(np.uint8)
-    count, _, stats, _ = cv2.connectedComponentsWithStats(
-        binary, connectivity=8)
-    row = {"components": count - 1, "longest_area_pixels": 0, "longest_x": 0,
-           "longest_y": 0, "longest_width": 0, "longest_height": 0,
-           "longest_extent": 0.0}
-    if count > 1:
-        boxes = stats[1:]
-        diagonal = np.hypot(boxes[:, cv2.CC_STAT_WIDTH],
-                            boxes[:, cv2.CC_STAT_HEIGHT])
-        x, y, width, height, area = boxes[int(np.argmax(diagonal))]
-        row.update(longest_area_pixels=int(area), longest_x=int(x),
-                   longest_y=int(y), longest_width=int(width),
-                   longest_height=int(height),
-                   longest_extent=float(diagonal.max() / np.hypot(*binary.shape)))
-    row["decision"] = ("inspect" if row["longest_extent"] >= min_extent
-                       else "no long crack found")
-    return row
-
 def component_table(mask):
     """Describe every connected foreground component of a mask.
 

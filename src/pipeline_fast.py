@@ -43,8 +43,6 @@ def run_pipeline_fast(gray, config=None):
     values run_pipeline returns for pipeline "B".
     """
     cfg = config or {}
-    if cfg.get("edge_mode", "union") != "union" or cfg.get("component_min_area"):
-        raise ValueError("the fast path supports the original Pipeline B only")
     stages = {}
     enhanced = contrast_stretch(gray)
     stages["contrast_stretch"] = enhanced

@@ -1,62 +1,12 @@
-run_id,date,author,pipeline,stage,method,parameters,random_seed,processing_time_seconds,metric_name,metric_value,images,source
-phase2_baseline_fixed127_earlier_split,2026-11-26,not recorded,baseline,segmentation,fixed threshold,T=127,42,0.0003,mean_IoU,0.4472,311,notebooks/archive/Concrete_Crack_Phase1_2_v5_Copy.ipynb (earlier split)
-phase2_baseline_otsu_open_earlier_split,2026-11-26,not recorded,baseline,segmentation,Otsu + opening,kernel=3x3 rect,42,0.0015,mean_IoU,0.0628,311,notebooks/archive/Concrete_Crack_Phase1_2_v5_Copy.ipynb (earlier split)
-baseline_fixed127,2026-12-10,not recorded,baseline,segmentation,fixed threshold,T=127,,,mean_IoU,0.378255,311,notebooks/02_results.ipynb
-baseline_otsu_open,2026-12-10,not recorded,baseline,segmentation,Otsu + opening,kernel=3x3 ellipse,,,mean_IoU,0.071449,311,notebooks/02_results.ipynb
-pipeline_A_default_IoU,2026-12-04,not recorded,A,end-to-end,complete pipeline,default configuration,,0.002423306778135741,mean_IoU,0.06907059798549167,311,archived_results/pipeline_A_development_per_image.csv
-pipeline_A_default_precision,2026-12-04,not recorded,A,end-to-end,complete pipeline,default configuration,,0.002423306778135741,mean_precision,0.09354310532386201,311,archived_results/pipeline_A_development_per_image.csv
-pipeline_A_default_recall,2026-12-04,not recorded,A,end-to-end,complete pipeline,default configuration,,0.002423306778135741,mean_recall,0.84751613950789,311,archived_results/pipeline_A_development_per_image.csv
-pipeline_B_default_IoU,2026-12-04,not recorded,B,end-to-end,complete pipeline,default configuration,,0.040346113144698326,mean_IoU,0.14305772383349646,311,archived_results/pipeline_B_development_per_image.csv
-pipeline_B_default_precision,2026-12-04,not recorded,B,end-to-end,complete pipeline,default configuration,,0.040346113144698326,mean_precision,0.15421038719588678,311,archived_results/pipeline_B_development_per_image.csv
-pipeline_B_default_recall,2026-12-04,not recorded,B,end-to-end,complete pipeline,default configuration,,0.040346113144698326,mean_recall,0.7412703319787465,311,archived_results/pipeline_B_development_per_image.csv
-pipeline_C_default_IoU,2026-12-04,not recorded,C,end-to-end,complete pipeline,default configuration,,0.29512060908038645,mean_IoU,0.08417192603380899,311,archived_results/pipeline_C_development_per_image.csv
-pipeline_C_default_precision,2026-12-04,not recorded,C,end-to-end,complete pipeline,default configuration,,0.29512060908038645,mean_precision,0.08943390742668439,311,archived_results/pipeline_C_development_per_image.csv
-pipeline_C_default_recall,2026-12-04,not recorded,C,end-to-end,complete pipeline,default configuration,,0.29512060908038645,mean_recall,0.642584048570772,311,archived_results/pipeline_C_development_per_image.csv
-median_kernel_B_3,2026-12-04,not recorded,B,median_kernel,B,median_kernel=3,,0.044881756356907505,mean_IoU,0.0922697043182146,311,archived_results/experiment_log.csv
-median_kernel_B_5,2026-12-04,not recorded,B,median_kernel,B,median_kernel=5,,0.048618739787777886,mean_IoU,0.14305772383349646,311,archived_results/experiment_log.csv
-median_kernel_B_7,2026-12-04,not recorded,B,median_kernel,B,median_kernel=7,,0.07327424454984742,mean_IoU,0.21234598595465318,311,archived_results/experiment_log.csv
-frequency_cutoff_C_20,2026-12-04,not recorded,C,frequency_cutoff,C,frequency_cutoff=20,,0.16970164736657145,mean_IoU,0.1324678200873028,311,archived_results/experiment_log.csv
-frequency_cutoff_C_35,2026-12-04,not recorded,C,frequency_cutoff,C,frequency_cutoff=35,,0.30144753300642163,mean_IoU,0.08417192603380899,311,archived_results/experiment_log.csv
-frequency_cutoff_C_50,2026-12-04,not recorded,C,frequency_cutoff,C,frequency_cutoff=50,,0.41001389616398537,mean_IoU,0.05972488583875216,311,archived_results/experiment_log.csv
-threshold_method_global_127_global_127,2026-12-04,not recorded,threshold only,threshold_method,global_127,threshold_method=global_127,,0.0014673553858555526,mean_IoU,0.3488296036761013,311,archived_results/experiment_log.csv
-threshold_method_otsu_otsu,2026-12-04,not recorded,threshold only,threshold_method,otsu,threshold_method=otsu,,0.0018219850932319173,mean_IoU,0.06907059798549167,311,archived_results/experiment_log.csv
-threshold_method_adaptive_adaptive,2026-12-04,not recorded,threshold only,threshold_method,adaptive,threshold_method=adaptive,,0.007462957498384907,mean_IoU,0.04911816674326703,311,archived_results/experiment_log.csv
-morphology_morphology_3_rect,2026-12-04,not recorded,C,morphology,morphology,morphology=3_rect,,0.28391359425726787,mean_IoU,0.08545281133345756,311,archived_results/experiment_log.csv
-morphology_morphology_3_ellipse,2026-12-04,not recorded,C,morphology,morphology,morphology=3_ellipse,,0.29008609425081333,mean_IoU,0.08417192603380899,311,archived_results/experiment_log.csv
-morphology_morphology_5_rect,2026-12-04,not recorded,C,morphology,morphology,morphology=5_rect,,0.2504809904854962,mean_IoU,0.09622560621243148,311,archived_results/experiment_log.csv
-morphology_morphology_5_ellipse,2026-12-04,not recorded,C,morphology,morphology,morphology=5_ellipse,,0.27327973292928626,mean_IoU,0.09131772269290017,311,archived_results/experiment_log.csv
-morphology_morphology_7_rect,2026-12-04,not recorded,C,morphology,morphology,morphology=7_rect,,0.20404662415429814,mean_IoU,0.10920720423238973,311,archived_results/experiment_log.csv
-morphology_morphology_7_ellipse,2026-12-04,not recorded,C,morphology,morphology,morphology=7_ellipse,,0.2310344951060826,mean_IoU,0.09854549499024744,311,archived_results/experiment_log.csv
-ablation_C_ablation_without_equalization,2026-12-04,not recorded,C,ablation,C_ablation,ablation=without_equalization,,0.15075190122507467,mean_IoU,0.46522327139993236,311,archived_results/experiment_log.csv
-ablation_C_ablation_without_smoothing,2026-12-04,not recorded,C,ablation,C_ablation,ablation=without_smoothing,,0.2961430742861804,mean_IoU,0.0812296873190046,311,archived_results/experiment_log.csv
-ablation_C_ablation_without_frequency,2026-12-04,not recorded,C,ablation,C_ablation,ablation=without_frequency,,0.6062749272862228,mean_IoU,0.04109341310612092,311,archived_results/experiment_log.csv
-ablation_C_ablation_without_morphology,2026-12-04,not recorded,C,ablation,C_ablation,ablation=without_morphology,,0.09521657023794641,mean_IoU,0.08109266416129807,311,archived_results/experiment_log.csv
-frequency_cutoff_C_15,2026-12-10,not recorded,C,frequency_cutoff,C,frequency_cutoff=15,,0.143425,mean_IoU,0.093717,311,notebooks/02_results.ipynb
-frequency_cutoff_C_60,2026-12-10,not recorded,C,frequency_cutoff,C,frequency_cutoff=60,,0.435493,mean_IoU,0.053273,311,notebooks/02_results.ipynb
-C_full_reference,2026-12-10,not recorded,C,ablation,C_ablation,ablation=none (all stages on),,0.268705,mean_IoU,0.084172,311,notebooks/02_results.ipynb
-noise_B7_gaussian_10,2026-12-10,not recorded,B,noise robustness,gaussian,smoothing_kernel=7; level=10,11;22;33,0.063709,mean_IoU,0.174369,311,notebooks/02_results.ipynb
-noise_B7_gaussian_20,2026-12-10,not recorded,B,noise robustness,gaussian,smoothing_kernel=7; level=20,11;22;33,0.064028,mean_IoU,0.086451,311,notebooks/02_results.ipynb
-noise_B7_gaussian_30,2026-12-10,not recorded,B,noise robustness,gaussian,smoothing_kernel=7; level=30,11;22;33,0.063882,mean_IoU,0.048455,311,notebooks/02_results.ipynb
-noise_B7_salt_pepper_10,2026-12-10,not recorded,B,noise robustness,salt_pepper,smoothing_kernel=7; level=10,11;22;33,0.064408,mean_IoU,0.253706,311,notebooks/02_results.ipynb
-noise_B7_salt_pepper_20,2026-12-10,not recorded,B,noise robustness,salt_pepper,smoothing_kernel=7; level=20,11;22;33,0.063578,mean_IoU,0.24423,311,notebooks/02_results.ipynb
-noise_B7_salt_pepper_30,2026-12-10,not recorded,B,noise robustness,salt_pepper,smoothing_kernel=7; level=30,11;22;33,0.063459,mean_IoU,0.231967,311,notebooks/02_results.ipynb
-restoration_gaussian_10_gaussian,2026-12-10,not recorded,,restoration,gaussian,noise=gaussian; level=10; window=3,11;22;33,0.00041,mean_PSNR,34.245288,311,notebooks/02_results.ipynb
-restoration_gaussian_10_mean,2026-12-10,not recorded,,restoration,mean,noise=gaussian; level=10; window=3,11;22;33,0.000305,mean_PSNR,33.836964,311,notebooks/02_results.ipynb
-restoration_gaussian_10_median,2026-12-10,not recorded,,restoration,median,noise=gaussian; level=10; window=3,11;22;33,0.092326,mean_PSNR,33.136967,311,notebooks/02_results.ipynb
-restoration_gaussian_20_gaussian,2026-12-10,not recorded,,restoration,gaussian,noise=gaussian; level=20; window=3,11;22;33,0.000406,mean_PSNR,30.173122,311,notebooks/02_results.ipynb
-restoration_gaussian_20_mean,2026-12-10,not recorded,,restoration,mean,noise=gaussian; level=20; window=3,11;22;33,0.000305,mean_PSNR,30.298656,311,notebooks/02_results.ipynb
-restoration_gaussian_20_median,2026-12-10,not recorded,,restoration,median,noise=gaussian; level=20; window=3,11;22;33,0.092968,mean_PSNR,28.936038,311,notebooks/02_results.ipynb
-restoration_gaussian_30_gaussian,2026-12-10,not recorded,,restoration,gaussian,noise=gaussian; level=30; window=3,11;22;33,0.000407,mean_PSNR,27.24445,311,notebooks/02_results.ipynb
-restoration_gaussian_30_mean,2026-12-10,not recorded,,restoration,mean,noise=gaussian; level=30; window=3,11;22;33,0.000302,mean_PSNR,27.561422,311,notebooks/02_results.ipynb
-restoration_gaussian_30_median,2026-12-10,not recorded,,restoration,median,noise=gaussian; level=30; window=3,11;22;33,0.092213,mean_PSNR,25.906209,311,notebooks/02_results.ipynb
-restoration_salt_pepper_10_gaussian,2026-12-10,not recorded,,restoration,gaussian,noise=salt_pepper; level=10; window=3,11;22;33,0.000401,mean_PSNR,23.507365,311,notebooks/02_results.ipynb
-restoration_salt_pepper_10_mean,2026-12-10,not recorded,,restoration,mean,noise=salt_pepper; level=10; window=3,11;22;33,0.000299,mean_PSNR,23.890558,311,notebooks/02_results.ipynb
-restoration_salt_pepper_10_median,2026-12-10,not recorded,,restoration,median,noise=salt_pepper; level=10; window=3,11;22;33,0.085265,mean_PSNR,36.024465,311,notebooks/02_results.ipynb
-restoration_salt_pepper_20_gaussian,2026-12-10,not recorded,,restoration,gaussian,noise=salt_pepper; level=20; window=3,11;22;33,0.000401,mean_PSNR,20.179834,311,notebooks/02_results.ipynb
-restoration_salt_pepper_20_mean,2026-12-10,not recorded,,restoration,mean,noise=salt_pepper; level=20; window=3,11;22;33,0.0003,mean_PSNR,20.562167,311,notebooks/02_results.ipynb
-restoration_salt_pepper_20_median,2026-12-10,not recorded,,restoration,median,noise=salt_pepper; level=20; window=3,11;22;33,0.087925,mean_PSNR,30.625725,311,notebooks/02_results.ipynb
-restoration_salt_pepper_30_gaussian,2026-12-10,not recorded,,restoration,gaussian,noise=salt_pepper; level=30; window=3,11;22;33,0.000403,mean_PSNR,18.075633,311,notebooks/02_results.ipynb
-restoration_salt_pepper_30_mean,2026-12-10,not recorded,,restoration,mean,noise=salt_pepper; level=30; window=3,11;22;33,0.000303,mean_PSNR,18.432346,311,notebooks/02_results.ipynb
-restoration_salt_pepper_30_median,2026-12-10,not recorded,,restoration,median,noise=salt_pepper; level=30; window=3,11;22;33,0.088282,mean_PSNR,24.10762,311,notebooks/02_results.ipynb
-numpy_check_3x3_mean_filter,2026-12-09,not recorded,,NumPy-library verification,3x3 mean filter,patch=3x3,,,max_absolute_difference,0.0,,experiments/numpy_verification_phase3.csv
-numpy_check_global_threshold,2026-12-09,not recorded,,NumPy-library verification,global threshold,patch=3x3,,,max_absolute_difference,0.0,,experiments/numpy_verification_phase3.csv
+run_id,date,author,pipeline,stage,method,parameters,random_seed,processing_time_seconds,metric_name,metric_value
+phase3_pipeline_A_development,2026-12-04,team,A,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.002423,mean_IoU,0.069071
+phase3_pipeline_A_development,2026-12-04,team,A,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.002423,mean_precision,0.093543
+phase3_pipeline_A_development,2026-12-04,team,A,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.002423,mean_recall,0.847516
+phase3_pipeline_B_development,2026-12-04,team,B,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.040346,mean_IoU,0.143058
+phase3_pipeline_B_development,2026-12-04,team,B,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.040346,mean_precision,0.15421
+phase3_pipeline_B_development,2026-12-04,team,B,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.040346,mean_recall,0.74127
+phase3_pipeline_C_development,2026-12-04,team,C,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.295121,mean_IoU,0.084172
+phase3_pipeline_C_development,2026-12-04,team,C,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.295121,mean_precision,0.089434
+phase3_pipeline_C_development,2026-12-04,team,C,end-to-end development evaluation,complete pipeline,default pipeline configuration,,0.295121,mean_recall,0.642584
+phase3_numpy_mean_filter,2026-12-09,team,checkpoint_3,NumPy-library verification,3x3 mean filter,patch=3x3; BORDER_REFLECT,,0.0004966560000099207,max_absolute_difference,0
+phase3_numpy_global_threshold,2026-12-09,team,checkpoint_3,NumPy-library verification,global threshold,patch=3x3; T=5; output 1 if pixel<T,,0.000070966,max_absolute_difference,0

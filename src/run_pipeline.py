@@ -7,7 +7,6 @@ import cv2
 
 from .profiling import profile_pipeline
 from .data import load_image
-from .morphology import inspection_decision
 
 
 def main():
@@ -37,9 +36,7 @@ def main():
     except ValueError as exc:
         parser.error(str(exc))
 
-    prediction, _, measurement, stage_times = profile_pipeline(
-        image, pipeline_name, cfg
-    )
+    prediction, _, measurement, stage_times = profile_pipeline(image, pipeline_name, cfg)
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if not cv2.imwrite(str(output_path), prediction * 255):
@@ -49,10 +46,10 @@ def main():
         "pipeline": pipeline_name,
         "output": str(output_path),
         **measurement,
-        **inspection_decision(prediction),
         "stage_times_seconds": stage_times,
     })
 
 
 if __name__ == "__main__":
     main()
+  
