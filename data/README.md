@@ -106,3 +106,21 @@ CrackDataset/
 ```
 
 Pair files using the image and mask columns in `development_set.csv` and `test_set.csv`; do not assume extensions are identical. Keep the manifests unchanged when reproducing the reported results. The test set must remain held out until development selection is frozen. The raw dataset is not stored in this GitHub repository.
+
+## Downloading the dataset
+
+The raw images are not committed to this repository, and Mendeley does not
+serve this record to anonymous scripted clients: the public API and the file
+endpoints answer 401/403 without an account token. Download the archive once in
+a browser from the record page above, then unpack and check it with the
+standard-library helper:
+
+```bash
+python data/download_dataset.py --archive path/to/downloaded.zip
+python data/download_dataset.py --check
+```
+
+`--archive` unpacks the ZIP into `data/raw/` (the default `--output`) and then
+reports the counts; `--check` re-reports them at any time: how many `rgb/`
+images and `BW/` masks are present, which images have no mask, and which masks
+have no image. Run the script with no arguments to print the manual steps.

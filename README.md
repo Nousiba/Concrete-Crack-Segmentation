@@ -47,7 +47,7 @@ The report contribution table records the assigned packages and expected evidenc
 - Images are resized consistently when the longest side exceeds 1024 pixels; masks use nearest-neighbour interpolation.
 - The test set is reserved for final evaluation and must not be used to select parameters.
 
-The raw dataset is not duplicated in this repository. See [data/README.md](data/README.md) for the source and expected folder layout.
+The raw dataset is not duplicated in this repository. See [data/README.md](data/README.md) for the source, the expected folder layout and the download steps. Mendeley does not serve this record to anonymous scripted clients, so `python data/download_dataset.py --archive path/to/downloaded.zip` unpacks a manually downloaded ZIP and `python data/download_dataset.py --check` lists the missing rgb/BW pairs.
 
 ## Metrics
 
