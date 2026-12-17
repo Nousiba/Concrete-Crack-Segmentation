@@ -31,3 +31,17 @@ are created only after it has processed the actual local dataset.
 ## Original archived results
 
 The repository's December 4 ZIP contains original per-image CSVs, a restoration comparison, candidate ranking and an experiment log. Extract them with `python experiments/restore_archived_results.py`. These are historical records, not newly run experiments. Preserve unknown authors and seeds as unknown until confirmed by the team.
+
+
+## Report figure assets
+
+The December 17 project bundle includes the report figure files under
+`report/figures/`. If working from the archived experiment bundle instead,
+extract any archived image files into that folder with:
+
+```bash
+python experiments/extract_report_figures.py
+```
+
+This helper preserves existing files and does not recompute or alter experiment
+results. The archive remains the source of historical evidence.
