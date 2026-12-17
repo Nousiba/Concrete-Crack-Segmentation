@@ -77,3 +77,24 @@ repository.
 and the notebook's five code cells carry no saved outputs. Regenerating them
 means re-running `python -m src.experiment_cli` with the dataset present. The
 archived pair above is the noise evidence the repository actually holds.
+
+## Author and seed columns in experiment_log.csv
+
+The `author` column names the member whose declared work package the row's
+stage belongs to, following the role split in the repository README. The nine
+end-to-end development evaluation rows are the evaluation package (Yasmin
+Salah); the mean-filter verification row belongs with restoration (Maryam
+Yasser) and the global-threshold verification row with data and baselines
+(Nousiba Adel).
+
+The `random_seed` column is empty in all eleven rows because none of these runs
+draws a random sample: the pipeline evaluations and both filter verifications
+are deterministic, so there is no seed to record rather than a missing one. The
+runs that do draw samples are the noise studies, and they are not among these
+eleven rows. Their seeds are fixed in code and recorded: `src/evaluate.py` and
+`src/experiment_cli.py` use 11, 22 and 33, `src/data.py` defaults the noise
+generators to 42, `notebooks/02_results.ipynb` and
+`notebooks/03_noise_robustness.ipynb` call the studies with seeds 11, 22 and
+33, and every row of
+`experiments/archived_results/restoration_noise_results.csv` carries its own
+seed value.
