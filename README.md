@@ -23,7 +23,7 @@ The repository's `main` branch is the submission reference. The historical `v1.0
 
 ## Live demo
 
-A deployed public demo runs the frozen final pipeline on any uploaded concrete photograph: [concrete-crack-segmentation-cfonrfy9zvjmbnncc4aofq.streamlit.app](https://concrete-crack-segmentation-cfonrfy9zvjmbnncc4aofq.streamlit.app). The app entry point is `streamlit_app.py`; the deployment installs `requirements.txt` and the system packages in `packages.txt` (`libgl1`, `libglib2.0-0`, needed by OpenCV).
+A deployed public demo runs the frozen final pipeline on any uploaded concrete photograph: [concrete-crack-segmentation-cfonrfy9zvjmbnncc4aofq.streamlit.app](https://concrete-crack-segmentation-cfonrfy9zvjmbnncc4aofq.streamlit.app). The deployed app entry point is `streamlit_app.py` (also available through `app/streamlit_app.py`); the deployment installs `requirements.txt` and the system packages in `packages.txt` (`libgl1`, `libglib2.0-0`, needed by OpenCV).
 
 ## Team and assigned work packages
 
@@ -47,7 +47,7 @@ The report contribution table records the assigned packages and expected evidenc
 - Images are resized consistently when the longest side exceeds 1024 pixels; masks use nearest-neighbour interpolation.
 - The test set is reserved for final evaluation and must not be used to select parameters.
 
-The raw dataset is not duplicated in this repository. See [data/README.md](data/README.md) for the source and expected folder layout.
+The raw dataset is not duplicated in this repository. See [data/README.md](data/README.md) for the source and expected folder layout. Download the public archive with `python data/download_dataset.py`.
 
 ## Metrics
 
