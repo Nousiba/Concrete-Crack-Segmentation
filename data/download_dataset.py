@@ -22,12 +22,12 @@ import requests
 
 DATASET_ID = "jwsn7tfbrp"
 DATASET_VERSION = 1
-API_URL = f"https://data.mendeley.com/public-api/datasets/{DATASET_ID}"
+API_URL = f"https://api.data.mendeley.com/datasets/{DATASET_ID}?version={DATASET_VERSION}"
 FALLBACK_URL = f"https://data.mendeley.com/datasets/{DATASET_ID}/{DATASET_VERSION}"
 
 
 def get_download_url() -> str:
-    response = requests.get(API_URL, timeout=30)
+    response = requests.get(API_URL, headers={"Accept": "application/vnd.mendeley-public-dataset.1+json"}, timeout=30)
     response.raise_for_status()
     metadata = response.json()
     candidates = []
