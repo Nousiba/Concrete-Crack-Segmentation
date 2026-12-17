@@ -1,24 +1,22 @@
-# Live demo
+# Streamlit application
 
-The project provides a clean command-line demo through the single pipeline entry
-point. It accepts a raw image, runs the frozen configuration and writes a binary
-prediction mask plus a crack-pixel measurement.
+The implementation is available in `streamlit_app.py` at the repository
+root because the existing Streamlit Cloud deployment is configured to launch
+that path. The package entry point `app/streamlit_app.py` delegates to the
+same `main()` function for local use.
 
-From the repository root:
-
-```bash
-python -m src.run_pipeline path/to/concrete_image.jpg --output prediction.png
-```
-
-The selected configuration is read from `configs/final_config.json`. To compare
-another implemented pipeline without changing the frozen configuration:
+Run from the repository root:
 
 ```bash
-python -m src.run_pipeline path/to/concrete_image.jpg --pipeline A --output prediction_A.png
-python -m src.run_pipeline path/to/concrete_image.jpg --pipeline C --output prediction_C.png
+streamlit run streamlit_app.py
 ```
 
-The command prints the pipeline name, output path, crack-pixel count,
-crack-area percentage, and measured time for each pipeline stage. Open the saved PNG beside the input image during the live
-demo. This is the command-line demo option permitted by the project specification;
-it does not require a new web framework or paid service.
+Or use the package entry point:
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+The app uses the frozen Pipeline B configuration and does not save uploaded
+images. Do not change the deployed entry point without also updating the
+Streamlit Cloud app settings.
