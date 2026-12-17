@@ -31,3 +31,18 @@ are created only after it has processed the actual local dataset.
 ## Original archived results
 
 The repository's December 4 ZIP contains original per-image CSVs, a restoration comparison, candidate ranking and an experiment log. Extract them with `python experiments/restore_archived_results.py`. These are historical records, not newly run experiments. Preserve unknown authors and seeds as unknown until confirmed by the team.
+
+## Failure panels
+
+`experiments/failure_examples/` holds the 20 worst-case failure panels, one PNG
+per image named after the image it shows, plus `stage_metrics.csv`. They are
+committed to the repository. If only `experiments/Experiments.zip` is at hand,
+restore them with:
+
+```bash
+python experiments/extract_failure_panels.py
+```
+
+This writes the panels into `experiments/failure_examples/`, leaves existing
+files untouched and recomputes nothing. It does not touch `report/figures/`;
+the report figures are committed separately.
