@@ -26,11 +26,15 @@ visually reviewed.
 
 ## Visual inspection status
 
-The executed Phase 3 notebook displayed input, ground-truth and prediction panels for the worst cases and saved them to the team's Colab Drive folder; those PNG files are not checked into this repository. The categories above are therefore drawn from the recorded per-image metrics rather than from the images themselves, and no visual subcategory such as uneven lighting or touching cracks is claimed. Regenerating the panels for these already-ranked 20 filenames, without recomputing IoU, is the obvious next step for anyone continuing the work.
+The 20 panels are committed in `experiments/failure_examples/`, one PNG per case plus `stage_metrics.csv`, so the images this ranking refers to are in the repository and no longer only in a Drive folder.
+
+`experiments/failure_categories.csv` records one visual category per case next to the per-case false-positive counts, IoU, precision and recall: `smooth, low-contrast surface` (2 cases), `stained or patchy surface` (5), `fine pore texture` (12) and `dark surface streaks` (1). The file does not record who assigned those categories, when, or from which view of the panels, and it should not be read as recording that.
+
+The metric-based observation above is a statement about precision and recall, not a visual grouping, so it does not compete with the CSV. The report's Section VIII does make a visual grouping, and it does not match the CSV: the report puts 027.jpg, 018.jpg and 025.jpg with the smooth low-contrast cases where the CSV labels them `stained or patchy surface`, the report's third category (uneven illumination with bright patches) has no counterpart in the CSV, and the CSV's `dark surface streaks` (084.jpg) is not one of the report's three categories. The two groupings have not been reconciled against the committed panels.
 
 ## Reproducible visual review
 
-Run `python -m experiments.render_failure_cases --dataset-root PATH` from the repository root. The script uses the historical ranking and frozen configuration, produces one panel per case with all returned stages, and does not recompute metrics or tune parameters. The actual visual categories must be recorded by the team after inspecting these panels.
+Run `python -m experiments.render_failure_cases --dataset-root PATH` from the repository root. The script uses the historical ranking and frozen configuration, produces one panel per case with all returned stages, and does not recompute metrics or tune parameters. `experiments/failure_categories.csv` holds the categories recorded so far; anyone re-inspecting the panels should correct that file rather than start a second list.
 
 
 ## Reproduction audit (2026-12-10)
