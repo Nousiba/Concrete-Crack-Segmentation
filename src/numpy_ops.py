@@ -60,7 +60,14 @@ def numpy_mean_filter_reflect(image, size=3):
 
 
 def numpy_median_filter_reflect(image, size=3):
-    """Median filter with symmetric reflected borders."""
+    """Median filter that replicates the border pixel (edge padding).
+
+    The padding is ``mode="edge"``, so the border pixel is repeated rather than
+    mirrored; the report's NumPy comparison table records this operation as
+    "replicate". The ``_reflect`` suffix is kept because the tests, the Phase 3
+    notebook and the hand-worked examples import this name. The mean and
+    Gaussian reference filters beside it do use symmetric reflection.
+    """
     values = np.asarray(image, dtype=np.float64)
     if values.ndim != 2 or size < 1 or size % 2 == 0:
         raise ValueError("Expected a 2-D image and a positive odd window size")
