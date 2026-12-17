@@ -46,3 +46,34 @@ python experiments/extract_failure_panels.py
 This writes the panels into `experiments/failure_examples/`, leaves existing
 files untouched and recomputes nothing. It does not touch `report/figures/`;
 the report figures are committed separately.
+
+## Noise and restoration results
+
+`experiments/archived_results/restoration_noise_results.csv` and
+`restoration_noise_summary.csv` are the archived filter-and-noise study,
+extracted unchanged from `experiments/Experiments.zip`. The per-run file holds
+16,794 rows over the 311 development images: two noise types (Gaussian and
+salt and pepper), three levels (10, 20, 30), three seeds (11, 22, 33) and three
+filters (mean, Gaussian, median), with MSE, PSNR and time for every run. The
+summary file gives the mean per noise type, level and filter, and its means
+recompute exactly from the per-run rows.
+
+Those archived numbers are the source of the Gaussian-noise block of the
+report's restoration table: 34.25, 33.84 and 33.14 dB at level 10 for the
+Gaussian, mean and median filters, and the level 20 and level 30 values agree
+to two decimals as well. They are not the source of the salt-and-pepper block.
+At level 10 the report gives 23.51, 23.89 and 36.02 dB where the archive gives
+23.73, 24.12 and 36.24, and the gap widens at level 30 (report 18.08, 18.43 and
+24.11 against archive 18.87, 19.23 and 26.65). The report's table also carries
+a standard deviation over seeds that the archive does not store, so the
+salt-and-pepper column came from a different run that is not in the
+repository.
+
+`notebooks/03_noise_robustness.ipynb` expects four further files in
+`experiments/`: `final_pipeline_noise_robustness_per_run.csv`,
+`final_pipeline_noise_robustness_summary.csv`,
+`restoration_filter_comparison_per_run.csv` and
+`restoration_filter_comparison_summary.csv`. None of the four is committed,
+and the notebook's five code cells carry no saved outputs. Regenerating them
+means re-running `python -m src.experiment_cli` with the dataset present. The
+archived pair above is the noise evidence the repository actually holds.
