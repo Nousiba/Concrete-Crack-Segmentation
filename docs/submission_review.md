@@ -12,7 +12,7 @@ Pipeline B was selected in the original restricted ranking (development IoU 0.21
 ## Satisfied since this review was written
 
 - Report PDF and slides. `report/technical_report.pdf` was replaced on 18 December 2026. It is now ten pages: the nine pages of body and references that this review refers to, plus a one-page appendix stating where AI assistants were used, which Section 8 of the specification asks for and which Section 6.2 excludes from the page limit. `report/Presentation.pptx` was updated the same day. `report/technical_report.md` was an earlier draft that no longer matched, so it now holds a short pointer to the PDF.
-- Merge and tag. The maintenance work landed through pull requests #6 to #13 and `v1.0` was moved to the final commit; `v1.0` and `main` are the same commit (`66537cc` at the time of writing). The Python tests passed on every merge commit, the last being run 50351275075.
+- Merge and tag. The maintenance work landed through pull requests #6 to #14 and `v1.0` was moved to the final commit; `v1.0` and `main` are the same commit. The Python tests passed on every merge commit, run 50352892840 among them.
 - Failure panels. The 20 worst cases are rendered and committed in `experiments/failure_examples/` together with `stage_metrics.csv`, and `experiments/failure_categories.csv` records one visual category per case.
 - Archived experiment records. The noise and restoration records are committed in `experiments/archived_results/`, and `experiments/restore_archived_results.py` still extracts the rest from `experiments-20261204T164921Z-1-001.zip`.
 - Live app. The demo URL in the README served the application when it was opened on 18 December 2026, after being woken from inactivity.
