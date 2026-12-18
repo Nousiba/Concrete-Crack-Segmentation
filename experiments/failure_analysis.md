@@ -30,7 +30,9 @@ The 20 panels are committed in `experiments/failure_examples/`, one PNG per case
 
 `experiments/failure_categories.csv` records one visual category per case next to the per-case false-positive counts, IoU, precision and recall: `smooth, low-contrast surface` (2 cases), `stained or patchy surface` (5), `fine pore texture` (12) and `dark surface streaks` (1). The file does not record who assigned those categories, when, or from which view of the panels, and it should not be read as recording that.
 
-The metric-based observation above is a statement about precision and recall, not a visual grouping, so it does not compete with the CSV. The report's Section VIII does make a visual grouping, and it does not match the CSV: the report puts 027.jpg, 018.jpg and 025.jpg with the smooth low-contrast cases where the CSV labels them `stained or patchy surface`, the report's third category (uneven illumination with bright patches) has no counterpart in the CSV, and the CSV's `dark surface streaks` (084.jpg) is not one of the report's three categories. The two groupings have not been reconciled against the committed panels.
+The metric-based observation above is a statement about precision and recall, not a visual grouping, so it does not compete with the CSV. `experiments/failure_categories.csv` now uses the report's own category names, and its `note` column records the earlier label of every row so the fold stays visible: 027.jpg, 018.jpg and 025.jpg sit in the smooth low-contrast group where the report puts them, and the earlier `fine pore texture`, `stained or patchy surface` and `dark surface streaks` labels fold into the heavily textured group.
+
+One thing the panels do not support: the report's third category, uneven illumination with bright patches where the adaptive threshold produces solid blobs, has no member among these 20 cases. Every panel shows fine texture speckle from the adaptive threshold rather than solid blobs in bright regions, so no row is assigned to it. If a later review finds such a case it belongs in that category, and the CSV should gain a row rather than stretch one of these.
 
 ## Reproducible visual review
 
