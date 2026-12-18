@@ -1,11 +1,11 @@
 operation,reference_library,match,max_absolute_difference,note
-"global threshold","cv2.threshold","True","0","numpy returns 1 where image < 127, which is <= 126"
-"IoU score","cv2.bitwise_and / cv2.bitwise_or","True","0","difference shown in thousandths"
-"negative","cv2.bitwise_not","True","0",""
-"contrast stretch","cv2.normalize (NORM_MINMAX)","True","0",""
-"3x3 mean filter","cv2.blur, BORDER_REFLECT","True","0",""
-"3x3 median filter","cv2.medianBlur","True","0","numpy pads by replicating the edge pixel, which is what cv2.medianBlur does"
-"3x3 gaussian filter","cv2.GaussianBlur, BORDER_REFLECT","False","1","single grey level, because the two round the float result differently"
-"sobel magnitude","cv2.Sobel, BORDER_REFLECT","True","0","difference shown in thousandths"
-"binary dilation","cv2.dilate, constant 0 border","True","0",""
-"binary erosion","cv2.erode, constant 1 border","True","0",""
+global threshold,cv2.threshold,True,0,"numpy returns 1 where image < 127, which is <= 126"
+IoU score,cv2.bitwise_and / cv2.bitwise_or,True,0,difference shown in thousandths
+negative,cv2.bitwise_not,True,0,
+contrast stretch,cv2.normalize (NORM_MINMAX),True,0,
+3x3 mean filter,"cv2.blur, BORDER_REFLECT",True,0,
+3x3 median filter,cv2.medianBlur,True,0,"numpy pads by replicating the edge pixel, which is what cv2.medianBlur does"
+3x3 gaussian filter,"cv2.GaussianBlur, BORDER_REFLECT",False,1,"single grey level, because the two round the float result differently"
+sobel magnitude,"cv2.Sobel, BORDER_REFLECT",True,0,difference shown in thousandths
+binary dilation,"cv2.dilate, constant 0 border",True,0,
+binary erosion,"cv2.erode, constant 1 border",True,0,
