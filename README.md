@@ -121,29 +121,32 @@ All three pipelines are implemented in `src/pipeline.py`. The selected configura
 ├── test_set.csv
 ├── baseline_results_dev.csv
 ├── dev_per_image_trivial.csv
+├── experiments-20261204T164921Z-1-001.zip
+├── requirements.txt
+├── packages.txt
+├── streamlit_app.py
+├── .github/
+│   └── workflows/tests.yml
 ├── configs/
 │   ├── final_config.json
 │   ├── pipeline_A.json
 │   ├── pipeline_B.json
 │   └── pipeline_C.json
-├── data/README.md
+├── data/
+│   ├── README.md
+│   └── download_dataset.py
+├── docs/
+│   └── submission_review.md
 ├── notebooks/
 │   ├── 01_image_analysis.ipynb
 │   ├── 02_results.ipynb
 │   └── 03_noise_robustness.ipynb
-├── experiments/
-│   ├── Experiments.zip
-│   ├── failure_stage_counts.csv
-│   ├── final_test_summary.csv
-│   ├── experiment_log.csv
-│   ├── pipeline_comparison_development.csv
-│   ├── numpy_verification_phase3.csv
-│   ├── numpy_assignment_matrix.md
-│   ├── worst_test_cases_top20.csv
-│   └── failure_analysis.md
 ├── app/
-│   └── README.md
+│   ├── README.md
+│   └── streamlit_app.py
 ├── src/
+│   ├── compression.py
+│   ├── compression_cli.py
 │   ├── data.py
 │   ├── enhancement.py
 │   ├── evaluate.py
@@ -151,26 +154,57 @@ All three pipelines are implemented in `src/pipeline.py`. The selected configura
 │   ├── experiment_cli.py
 │   ├── frequency.py
 │   ├── metrics.py
-│   ├── numpy_ops.py
 │   ├── morphology.py
+│   ├── numpy_ops.py
 │   ├── pipeline.py
+│   ├── pipeline_fast.py
 │   ├── profiling.py
 │   ├── restoration.py
 │   ├── run_pipeline.py
-│   └── segmentation.py
+│   ├── segmentation.py
+│   └── speed_cli.py
 ├── tests/
+│   ├── test_compression.py
 │   ├── test_core.py
-│   └── test_numpy_ops.py
-├── streamlit_app.py
-├── requirements.txt
-├── packages.txt
-├── docs/
-│   └── submission_review.md
+│   ├── test_notebook_syntax.py
+│   ├── test_numpy_ops.py
+│   ├── test_pipeline_fast.py
+│   └── test_profiling.py
+├── experiments/
+│   ├── README.md
+│   ├── Experiments.zip
+│   ├── archived_results/
+│   │   ├── restoration_noise_results.csv
+│   │   └── restoration_noise_summary.csv
+│   ├── failure_examples/ (20 panels and stage_metrics.csv)
+│   ├── previous_repository_split/
+│   │   ├── development_set.csv
+│   │   └── test_set.csv
+│   ├── bonus.md
+│   ├── development_sweep_summary.csv
+│   ├── experiment_log.csv
+│   ├── experiment_run_checklist.md
+│   ├── extract_failure_panels.py
+│   ├── failure_analysis.md
+│   ├── failure_categories.csv
+│   ├── failure_stage_counts.csv
+│   ├── final_test_summary.csv
+│   ├── hand_worked_examples_phase3.md
+│   ├── numpy_assignment_matrix.md
+│   ├── numpy_verification_phase3.csv
+│   ├── pipeline_comparison_development.csv
+│   ├── render_failure_cases.py
+│   ├── restore_archived_results.py
+│   ├── verify_numpy_ops.py
+│   └── worst_test_cases_top20.csv
 └── report/
     ├── technical_report.pdf
     ├── Presentation.pptx
     ├── technical_report.md
-    └── slides_outline.md
+    ├── slides_outline.md
+    ├── defense_questions.md
+    ├── presentation_speaker_notes.md
+    └── figures/ (10 figure PNGs)
 ```
 
 ## Setup
