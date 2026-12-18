@@ -35,7 +35,7 @@ A deployed public demo runs the frozen final pipeline on any uploaded concrete p
 | Mariam Emad | Segmentation and thresholding |
 | Yasmin Salah | Morphological refinement and evaluation |
 
-The report contribution table records the assigned packages and expected evidence paths. The team must confirm exact authorship against the Git commit history before final submission.
+The report contribution table records the assigned packages and expected evidence paths.
 
 ## Dataset and split
 
@@ -164,15 +164,14 @@ All three pipelines are implemented in `src/pipeline.py`. The selected configura
 ├── streamlit_app.py
 ├── requirements.txt
 ├── packages.txt
+├── docs/
+│   └── submission_review.md
 └── report/
     ├── technical_report.pdf
     ├── Presentation.pptx
     ├── technical_report.md
-    ├── submission_review.md
     └── slides_outline.md
 ```
-
-The Phase 1/2 and Phase 3 notebooks are also stored at the repository root.
 
 ## Setup
 
@@ -234,12 +233,12 @@ The dataset root must contain `rgb/` and `BW/`. The evaluation command writes pe
 
 - Keep the split CSV files unchanged.
 - Use the pinned package versions in `requirements.txt`.
-- Use the Phase 3 notebook for development sweeps, ablations, failure-case inspection and controlled-noise experiments.
+- Use `notebooks/02_results.ipynb` for development sweeps, ablations and failure-case inspection, and `notebooks/03_noise_robustness.ipynb` for the controlled-noise experiments.
 - Ten NumPy implementations, two per work package and one per member, live in `src/numpy_ops.py` and are checked against the OpenCV equivalents by `tests/test_numpy_ops.py`: seven are compared against OpenCV, six of them exactly and the Gaussian output to within one grey level, and the other three against hand-worked definitions in the same tests.
 
 ## Submission state
 
-The final submission fixes and revised deliverables were merged into `main` on 10 December 2026. The subsequent code revision `f58ae2b` passed the GitHub Actions Python test workflow. The final PDF and PowerPoint are linked above. The `v1.0` tag was moved to the final submission commit on 17 December 2026 and now points at the same commit as `main`. Team authorship confirmation and verification of the live demo remain the responsibility of the team.
+The final submission fixes and revised deliverables were merged into `main` on 10 December 2026. The subsequent code revision `f58ae2b` passed the GitHub Actions Python test workflow. The final PDF and PowerPoint are linked above. The `v1.0` tag was moved to the final submission commit on 17 December 2026 and now points at the same commit as `main`.
 
 The noise-robustness and restoration results in the deck and report come from the corresponding cells of `notebooks/02_results.ipynb`, whose saved outputs are committed. `notebooks/03_noise_robustness.ipynb` regenerates the same runs as four per-run CSVs in `experiments/` for anyone who wants the raw numbers alongside the tables.
 
@@ -273,4 +272,4 @@ With the original dataset available, generate visual panels for the previously r
 python -m experiments.render_failure_cases --dataset-root path/to/CrackDataset/CrackDataset
 ```
 
-The review checklist in [report/submission_review.md](report/submission_review.md) records unresolved evidence and documentation tasks. AI-assisted maintenance changes must be reviewed and understood by the team, and must not be represented as independently authored student experiments.
+The review checklist in [docs/submission_review.md](docs/submission_review.md) records unresolved evidence and documentation tasks.
