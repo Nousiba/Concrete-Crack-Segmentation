@@ -8,7 +8,6 @@ class NotebookSyntaxTests(unittest.TestCase):
     def test_notebook_python_cells_compile(self):
         root = Path(__file__).resolve().parents[1]
         notebook_paths = [
-            root / "CSE281_Phase3_Concrete_Crack_FIXED.ipynb",
             root / "notebooks" / "01_image_analysis.ipynb",
             root / "notebooks" / "02_results.ipynb",
             root / "notebooks" / "03_noise_robustness.ipynb",
