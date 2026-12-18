@@ -17,7 +17,7 @@ The task is challenging because concrete texture, illumination changes, low cont
 - [Presentation (PowerPoint)](report/Presentation.pptx)
 - [Archived experiment evidence (ZIP)](experiments/Experiments.zip)
 - [Source code](src/), [notebooks](notebooks/), and [dataset instructions](data/README.md)
-- [Automated test results](https://github.com/Nousiba/Concrete-Crack-Segmentation/actions/runs/50351275075) — successful on the current `main` revision of 18 December 2026 (`66537cc`).
+- [Automated test results](https://github.com/Nousiba/Concrete-Crack-Segmentation/actions/workflows/tests.yml) — the Python test workflow, run on every push to `main`.
 
 The repository's `main` branch is the submission reference. The `v1.0` tag points at the same commit as `main`, so either one gives the current submission.
 
@@ -272,7 +272,7 @@ The dataset root must contain `rgb/` and `BW/`. The evaluation command writes pe
 
 ## Submission state
 
-The final submission fixes and revised deliverables were merged into `main` on 18 December 2026 through pull requests #6 to #13. The current revision `66537cc` passed the GitHub Actions Python test workflow (run 50351275075). The final PDF and PowerPoint are linked above. The `v1.0` tag points at the final submission commit, the same commit as `main`.
+The final submission fixes and revised deliverables were merged into `main` on 18 December 2026 through pull requests #6 to #14, and the Python test workflow has passed on every revision merged since. The final PDF and PowerPoint are linked above. The `v1.0` tag points at the final submission commit, the same commit as `main`.
 
 The noise-robustness and restoration results in the deck and report come from the corresponding cells of `notebooks/02_results.ipynb`, whose saved outputs are committed. `notebooks/03_noise_robustness.ipynb` regenerates the same runs as four per-run CSVs in `experiments/` for anyone who wants the raw numbers alongside the tables.
 
