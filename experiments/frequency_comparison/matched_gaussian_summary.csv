@@ -1,0 +1,4 @@
+method,d0_bins,image_count,mean_mse_vs_clean,mean_psnr_vs_clean_db,mean_mse_frequency_vs_matched_spatial,mean_psnr_frequency_vs_matched_spatial_db,mean_transfer_mean_abs_error,mean_transfer_rmse,mean_transfer_max_abs_error,sigma_x_pixels_range,sigma_y_pixels_range,kernel_width_range,kernel_height_range,border_and_truncation
+Gaussian frequency low-pass,35,311,91.690934599,28.934638272,,,,,,,,,,periodic DFT boundary
+"Spatial Gaussian, transfer matched",35,311,91.688393775,28.934764389,0.000336483,83.118261398,0.000000426203,0.000002716690,0.000124274795,11.131751-18.334649,11.131751-18.334649,91-149,91-149,wrap padding; 4-sigma truncated spatial Gaussian
+"Spatial Gaussian, fixed k=3",,311,2.220890589,45.408352627,,,,,,,,,,"repository restore() sigma=1, reflect border; not strength matched"

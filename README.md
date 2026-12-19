@@ -13,7 +13,7 @@ The task is challenging because concrete texture, illumination changes, low cont
 
 ## Final submission files
 
-- [Technical report (PDF)](report/technical_report.pdf)
+- [Technical report (PDF)](report/technical_report.pdf) — nine body pages plus appendices: the AI-assistance statement, the contribution table, and the frequency-domain filter comparison (pages 12-14).
 - [Presentation (PowerPoint)](report/Presentation.pptx)
 - [Archived experiment evidence (ZIP)](experiments/Experiments.zip)
 - [Source code](src/), [notebooks](notebooks/), and [dataset instructions](data/README.md)
@@ -189,6 +189,15 @@ All three pipelines are implemented in `src/pipeline.py`. The selected configura
 │   ├── failure_categories.csv
 │   ├── failure_stage_counts.csv
 │   ├── final_test_summary.csv
+│   ├── frequency_comparison/
+│   │   ├── README.md
+│   │   ├── cse281_frequency_repro.py
+│   │   ├── cse281_matched_gaussian_check.py
+│   │   ├── cse281_frequency_comparison_summary.csv
+│   │   ├── cse281_frequency_comparison_per_image.csv
+│   │   ├── matched_gaussian_summary.csv
+│   │   ├── matched_gaussian_per_image.csv
+│   │   └── figures/ (4 derived plots)
 │   ├── hand_worked_examples_phase3.md
 │   ├── numpy_assignment_matrix.md
 │   ├── numpy_verification_phase3.csv
@@ -291,6 +300,12 @@ Gaussian and salt-and-pepper noise at three levels and three fixed seeds. It als
 compares mean, Gaussian and median restoration filters using MSE and PSNR.
 See [experiments/README.md](experiments/README.md) for details. The runner rejects
 the held-out test manifest; do not use test data for tuning.
+
+## Frequency-domain comparison appendix
+
+The report's three appendix pages (12-14) record a low-pass frequency-versus-spatial comparison on the 311 development images: ideal, Butterworth (order 2) and Gaussian filters at D0 = 15, 35 and 60, the three spatial benchmarks, one response-matched Gaussian pair, and a spectrum and ringing example. The scripts, the result tables and the derived figures are in [experiments/frequency_comparison/](experiments/frequency_comparison/README.md), with the rerun commands and the run environment.
+
+The appendix is a partial answer to Section 3.4 of the specification and says so: only the Gaussian at D0 = 35 has a matched spatial counterpart, the 3x3 spatial kernels are not blur-matched to the cutoffs, the inputs are clean, and no noise-injected comparison was run. The Section VI D0/IoU sweep and the Section VII.E controlled-noise study in the report remain separate results.
 
 ## Submission review and archived evidence
 
