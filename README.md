@@ -283,7 +283,7 @@ The dataset root must contain `rgb/` and `BW/`. The evaluation command writes pe
 
 The final submission fixes and revised deliverables were merged into `main` on 18 December 2026 through pull requests #6 to #14, and the Python test workflow has passed on every revision merged since. The final PDF and PowerPoint are linked above. The `v1.0` tag points at the commit that was submitted; `main` has moved on since with the notebook output fixes committed on 19 December 2026.
 
-The noise-robustness and restoration results in the deck and report come from the corresponding cells of `notebooks/02_results.ipynb`, whose saved outputs are committed. `notebooks/03_noise_robustness.ipynb` regenerates the same runs as four per-run CSVs in `experiments/` for anyone who wants the raw numbers alongside the tables.
+The noise-robustness and restoration results in the deck and report come from the corresponding cells of `notebooks/02_results.ipynb`, whose saved outputs are committed. `notebooks/03_noise_robustness.ipynb` runs the same studies independently and writes four files into `experiments/` when it runs: `final_pipeline_noise_robustness_per_run.csv`, `final_pipeline_noise_robustness_summary.csv`, `restoration_filter_comparison_per_run.csv` and `restoration_filter_comparison_summary.csv`. None of the four is committed.
 
 The test result in `experiments/final_test_summary.csv` is historical and must not be rerun for tuning.
 
