@@ -69,14 +69,21 @@ a standard deviation over seeds that the archive does not store, so the
 salt-and-pepper column came from a different run that is not in the
 repository.
 
-`notebooks/03_noise_robustness.ipynb` expects four further files in
-`experiments/`: `final_pipeline_noise_robustness_per_run.csv`,
+`notebooks/03_noise_robustness.ipynb` carries saved outputs from a real run of
+both studies on the 311-image development split (19 December 2026). The
+displayed summary tables come from that run, and it reproduces the report's
+Gaussian and salt-and-pepper restoration blocks, so the salt-and-pepper column
+in the report is reproducible from the documented command even though the
+archived pair does not match it.
+
+The notebook also writes four files into `experiments/`:
+`final_pipeline_noise_robustness_per_run.csv`,
 `final_pipeline_noise_robustness_summary.csv`,
 `restoration_filter_comparison_per_run.csv` and
-`restoration_filter_comparison_summary.csv`. None of the four is committed,
-and the notebook's five code cells carry no saved outputs. Regenerating them
-means re-running `python -m src.experiment_cli` with the dataset present. The
-archived pair above is the noise evidence the repository actually holds.
+`restoration_filter_comparison_summary.csv`. None of the four is committed;
+re-running `python -m src.experiment_cli` with the dataset present regenerates
+them. The archived pair above and the notebook's saved outputs are the noise
+evidence the repository holds.
 
 ## Author and seed columns in experiment_log.csv
 
