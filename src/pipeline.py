@@ -5,7 +5,7 @@ from .enhancement import (
     contrast_stretch, gaussian_filter, median_filter, histogram_equalization
 )
 from .frequency import frequency_filter
-from .segmentation import otsu_mask, adaptive_mask, gradient_masks
+from .segmentation import otsu_mask, adaptive_mask
 from .morphology import refine
 from .metrics import crack_measurement
 
@@ -33,10 +33,9 @@ def run_pipeline(gray, name="C", config=None):
             denoised, int(cfg.get("adaptive_block_size", 31)),
             int(cfg.get("adaptive_C", 5))
         )
-        stages["adaptive_threshold"] = pred
-        edges = gradient_masks(denoised)["sobel"]
-        pred = np.logical_or(pred, edges).astype(np.uint8)
-        stages["threshold_plus_sobel"] = pred
+        # Experimental variant: use adaptive thresholding without adding
+        # the Sobel edge mask, which may introduce texture-related false positives.
+        stages["adaptive_threshold_no_sobel"] = pred
     elif name == "C":
         work = enhanced
         if cfg.get("use_equalization", True):
