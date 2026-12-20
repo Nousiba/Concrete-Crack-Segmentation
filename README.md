@@ -19,7 +19,7 @@ The task is challenging because concrete texture, illumination changes, low cont
 - [Source code](src/), [notebooks](notebooks/), and [dataset instructions](data/README.md)
 - [Automated test results](https://github.com/Nousiba/Concrete-Crack-Segmentation/actions/workflows/tests.yml) — the Python test workflow, run on every push to `main`.
 
-The repository's `main` branch is the submission reference. The `v1.0` tag marks the release that was submitted; `main` has moved on since with the notebook output fixes, so the tag and `main` are no longer the same commit.
+The repository's `main` branch is the submission reference. The `v1.0` tag marks the final submitted commit.
 
 ## Live demo
 
